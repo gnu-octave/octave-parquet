@@ -1,0 +1,17 @@
+Region,OutageTime,Loss,Customers,RestorationTime,Cause
+SouthWest,2002-02-01 12:18:00,458.98,1820200.0,2002-02-07 16:50:00,winter storm
+SouthEast,2003-01-23 00:49:00,530.14,212040.0,,winter storm
+SouthEast,2003-02-07 21:15:00,289.4,142940.0,2003-02-17 08:14:00,winter storm
+West,2004-04-06 05:44:00,434.81,340370.0,2004-04-06 06:10:00,equipment fault
+MidWest,2002-03-16 06:18:00,186.44,212750.0,2002-03-18 23:23:00,severe storm
+West,2003-06-18 02:49:00,0.0,0.0,2003-06-18 10:54:00,attack
+West,2004-06-20 14:39:00,231.29,,2004-06-20 19:16:00,equipment fault
+West,2002-06-06 19:28:00,311.86,,2002-06-07 00:51:00,equipment fault
+NorthEast,2003-07-16 16:23:00,239.93,49434.0,2003-07-17 01:12:00,fire
+MidWest,2004-09-27 11:09:00,286.72,66104.0,2004-09-27 16:37:00,equipment fault
+NorthEast,2013-02-09 00:55:00,,,,winter storm
+NorthEast,2013-02-13 01:44:00,,,,winter storm
+NorthEast,2013-12-25 11:24:00,,,,winter storm
+NorthEast,2013-12-30 11:40:00,,,,winter storm
+NorthEast,2013-02-22 02:17:00,,,,winter storm
+NorthEast,2013-02-23 01:53:00,,,,winter storm

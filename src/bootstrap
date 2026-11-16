@@ -1,0 +1,14 @@
+#! /bin/sh
+## Octave cfitsio package bootstrap script
+## Run this to generate the configure script
+
+set -e      # halt if unhandled error
+
+force=""
+if [ "x$1" == "x--force" ]; then
+  force="--force";
+fi
+
+aclocal $force
+autoconf $force   # generate configure script
+autoheader -f

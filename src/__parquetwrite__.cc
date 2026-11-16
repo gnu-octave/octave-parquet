@@ -1,0 +1,220 @@
+// Copyright (C) 2024 John Donoghue <john.donoghue@ieee.org>
+//
+// This program is free software; you can redistribute it and/or modify it under
+// the terms of the GNU General Public License as published by the Free Software
+// Foundation; either version 3 of the License, or (at your option) any later
+// version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT
+// ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+// FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+// details.
+//
+// You should have received a copy of the GNU General Public License along with
+// this program; if not, see <http://www.gnu.org/licenses/>.
+
+#include <iostream>
+#include <sstream>
+#include <ctype.h>
+#include <cmath>
+#include <octave/oct.h>
+#include <octave/version.h>
+#include <octave/defun-dld.h>
+
+#include <octave/oct-map.h>
+#include "octave/ov-struct.h"
+
+#ifdef HAVE_CONFIG_H
+#  include "./config.h"
+#endif
+
+#ifdef HAVE_OCTAVE_INTERPRETER_H
+# include <octave/interpreter.h>
+#endif
+
+#include <octave/file-stat.h>
+
+#include <arrow/util/config.h> // for version
+#include <arrow/api.h>
+#include <arrow/io/api.h>
+#include <parquet/file_writer.h>
+#include <parquet/arrow/writer.h>
+#include <parquet/metadata.h>
+#include <parquet/schema.h>
+
+#include <arrow/util/config.h>
+#include <parquet/types.h>
+
+#include <arrow/util/compression.h>
+
+std::shared_ptr<arrow::Array>
+column_to_parquet(octave_value v)
+{
+  std::unique_ptr<arrow::ArrayBuilder> builder;
+  auto pool = arrow::default_memory_pool();
+
+#if 0
+  std::cout << "[" << v.numel() << "] '" << v.type_name() << "' " << v.class_name() << " ";
+  if (v.is_matrix_type())
+	  std::cout << "(matrix)";
+  else if (v.iscellstr())
+	  std::cout << "(cellstr)";
+  else if (v.iscell())
+	  std::cout << "(cell)";
+
+  if (v.is_int32_type())
+	  std::cout << "[int32]";
+  if (v.is_uint32_type())
+	  std::cout << "[uint32]";
+  if (v.is_double_type())
+	  std::cout << "[double]";
+  if (v.is_single_type())
+	  std::cout << "[single]";
+
+  std::cout << '\n';
+#endif
+
+  arrow::Status status;
+  std::shared_ptr<arrow::Array> array;
+
+  if (v.is_matrix_type())
+    {
+      // TODO: handling 2d data
+	  
+      if (v.is_int32_type())
+        {
+          arrow::Int32Builder builder;
+
+          int32NDArray data = v.int32_array_value();
+          for (octave_idx_type idx=0;idx<data.numel();++idx)
+	    status = builder.Append(data(idx));
+
+          status = builder.Finish(&array);
+        }
+      else
+        {
+          arrow::DoubleBuilder builder;
+          NDArray data = v.array_value();
+          for (octave_idx_type idx=0;idx<data.numel();++idx)
+            {
+	      if (std::isnan(data(idx)))
+	        status = builder.AppendNull();
+	      else
+	        status = builder.Append(data(idx));
+           }
+         status = builder.Finish(&array);
+       }
+    }
+  else
+    {
+      string_vector data = v.string_vector_value();
+      arrow::StringBuilder builder;
+      for (octave_idx_type idx=0;idx<data.numel();++idx)
+	status = builder.Append(data(idx));
+      status = builder.Finish(&array);
+    }
+
+  if (!status.ok())
+    error("%s", status.ToString().c_str());
+
+  return array;
+}
+
+// PKG_ADD: autoload ("__parquetwrite__", "__octave_parquet__.oct");
+DEFUN_DLD(__parquetwrite__, args, nargout,
+"-*- texinfo -*-\n \
+@deftypefn {Function File} {} __parquetwrite__\n \
+Private function\n \
+@end deftypefn")
+{
+  octave_value ret;
+  
+  std::vector<std::string> columnnames;
+  std::vector<int> row_groups;
+  std::string outputtype = "auto";
+
+  if (args.length () < 1 || !args(0).is_string())
+    {
+      error ("__parquetwrite__: expected input filename as string");
+      return ret;
+    }
+
+  if (args.length () < 2 || !args(1).isstruct())
+    {
+      error ("__parquetwrite__: expected input data as struct");
+      return ret;
+    }
+
+  std::string filename = args(0).string_value();
+
+  octave_map structval = args(1).map_value();
+  string_vector fieldnames = structval.fieldnames();
+
+  try
+    {
+      arrow::Status status;
+
+      arrow::SchemaBuilder schema_builder;
+      arrow::ArrayVector columns;
+
+      for (octave_idx_type i=0;i<structval.nfields();i++)
+        {
+	  // if 1x1 cell - get value of it, else assuming the cell is the data
+	  std::shared_ptr<arrow::Array> data; 
+	  data = column_to_parquet(structval.contents(i)(0));
+	  status = schema_builder.AddField(arrow::field(fieldnames(i), data->type()));
+	  columns.push_back(data);
+        }
+
+      auto schema = schema_builder.Finish();
+      auto table = arrow::Table::Make(
+        schema.ValueOrDie(),
+        columns
+      );
+
+      // Open output file
+      std::shared_ptr<arrow::io::OutputStream> outfile;
+#if ARROW_VERSION >= 1000000
+      // Arrow 1.0 and later: Result API
+      auto result =
+        arrow::io::FileOutputStream::Open(filename);
+
+      if (!result.ok())
+        error("%s", result.status().ToString().c_str());
+
+      outfile = *result;
+#else
+    // Older Arrow: Status API
+      status = arrow::io::FileOutputStream::Open(
+        filename, &outfile);
+
+      if (!status.ok())
+        error("%s", status.ToString().c_str());
+#endif
+
+      // Write Parquet file
+      status = parquet::arrow::WriteTable(
+        *table,
+        arrow::default_memory_pool(),
+        outfile,
+        1000
+      );
+
+      if (!status.ok())
+        error("%s", status.ToString().c_str());
+
+      // Close output file
+      status = outfile->Close();
+
+      if (!status.ok())
+        error("%s", status.ToString().c_str());
+
+    }
+  catch (const std::exception& e)
+    {
+      error("Error %s", e.what());
+    }
+
+  return ret;
+}
+
