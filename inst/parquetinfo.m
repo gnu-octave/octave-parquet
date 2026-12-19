@@ -54,7 +54,7 @@ function retval = parquetinfo (filename)
     error ("Expected input of filename");
   endif
   # is file a url ?
-  retval = __parquetinfo__ (filename);
+  retval = parquet.ParquetInfo(__parquetinfo__ (filename));
 endfunction
 
 %!test
