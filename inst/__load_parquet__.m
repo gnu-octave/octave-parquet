@@ -62,6 +62,16 @@ function __load_parquet__ ()
         endif
       endif
     endif
+
+    if exist ("table") == 0
+      # warn that no table or rowfilter
+      persistent warned = false;
+      if (! warned)
+        warned = true;
+        warning("parquet:no-datatypes", "Could not load table or rowfilter functionality from the datatypes package");
+      endif
+    endif
+
   catch
     # do nothing
   end_try_catch
