@@ -77,7 +77,10 @@ classdef ParquetInfo
 
   methods (Hidden)
     function rf = rowfilter (s)
-      rf = parquet.RowFilter(s.VariableNames);
+      if ! exist("rowfilter")
+        error ("No rowfilter functionality is available");
+      endif
+      rf = rowfilter(s.VariableNames);
     endfunction
   endmethods
 endclassdef
@@ -95,9 +98,9 @@ endclassdef
 %! s.VariableEncoding = {'plain'; 'plain'};
 %! s.Version  = "1.0";
 %! c = parquet.ParquetInfo(s);
-%! class(c)
 %! assert(isobject(c));
 %! assert(class(c), "parquet.ParquetInfo");
 %! assert(c.FileName, s.FileName);
 %! assert(c.FileSize, s.FileSize);
 %! assert(c.Version, s.Version);
+
