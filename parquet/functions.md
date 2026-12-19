@@ -1,0 +1,41 @@
+---
+layout: "function_list"
+permalink: "/functions/"
+title: "Parquet Toolkit - Functions"
+pkg_name: "parquet"
+version: "0.0.1"
+description: "Basic Octave implementation for parquet read/write"
+categories:
+- id: "8_FileIO"
+  description: "File I/O"
+  functions:
+  - id: "11_parquetinfo"
+    name: "parquetinfo"
+    description: "Retrieve information about a parquet file."
+    url: "/functions/11_parquetinfo/"
+  - id: "11_parquetread"
+    name: "parquetread"
+    description: "Retrieve data from a parquet file."
+    url: "/functions/11_parquetread/"
+  - id: "12_parquetwrite"
+    name: "parquetwrite"
+    description: "Write data to a parquet file."
+    url: "/functions/12_parquetwrite/"
+  groups:
+navigation:
+- id: "overview"
+  name: "Overview"
+  url: "/index"
+- id: "Functions"
+  name: "Function Reference"
+- id: "8_FileIO"
+  name: "&nbsp;&nbsp;File I/O"
+  url: "/functions/#8_FileIO"
+  subitems:
+- id: "news"
+  name: "News"
+  url: "/news"
+- id: "manual"
+  name: "Manual"
+  url: "/manual"
+---
