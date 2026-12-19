@@ -76,11 +76,10 @@ endfunction
 %! x = parquetread(n, 'OutputType', 'struct');
 %! assert(isstruct(x));
 %! assert(fieldnames(x), {'Id';'Name'});
-%! assert(numel(x.Id), 3);
+%! assert(rows(x), 3);
 %! delete n;
 
-%!xtest
-%! # expected fail if no datatypes
+%!testif ; exist("struct2table") <Needs datatypes package>
 %! n = tempname();
 %! s = struct("Id", {[1;2;3]}, "Name", {{'Name A';'Name2';'Name 3'}});
 %! s = struct2table(s);
@@ -93,7 +92,7 @@ endfunction
 %! x = parquetread(n, 'OutputType', 'struct');
 %! assert(isstruct(x));
 %! assert(fieldnames(x), {'Id';'Name'});
-%! assert(numel(x.Id), 3);
+%! assert(rows(x), 3);
 %! delete n;
 
 

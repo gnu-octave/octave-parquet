@@ -120,7 +120,7 @@ endfunction
 %!   fields = char(fieldnames(s));
 %! endif
 %! assert(fields, char({'Region';'OutageTime';'Loss';'Customers';,'RestorationTime';'Cause'}));
-%! assert(numel(s.Region), 16);
+%! assert(rows(s), 16);
 
 %!test
 %! n = file_in_loadpath("data/outages.parquet");
@@ -131,22 +131,21 @@ endfunction
 %!   fields = char(fieldnames(s));
 %! endif
 %! assert(fields, char({'Region';'Customers'}));
-%! assert(numel(s.Region), 16);
+%! assert(rows(s), 16);
 
 %!test
 %! n = file_in_loadpath("data/outages.parquet");
 %! s = parquetread(n, "RowGroups", 1);
-%! assert(numel(s.Region), 16);
+%! assert(rows(s), 16);
 
 %!test
 %! n = file_in_loadpath("data/outages.parquet");
 %! s = parquetread(n, "OutputType", "auto");
-%! assert(numel(s.Region), 16);
+%! assert(rows(s), 16);
 %! s = parquetread(n, "OutputType", "struct");
 %! assert(isstruct(s));
 
-%!xtest
-%! # expected fail if no datatypes
+%!testif ; exist("struct2table") <Needs datatypes package>
 %! n = file_in_loadpath("data/outages.parquet");
 %! s = parquetread(n, "OutputType", "table");
 %! assert(isa(s, "table"));
