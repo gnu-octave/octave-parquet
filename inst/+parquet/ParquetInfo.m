@@ -81,3 +81,23 @@ classdef ParquetInfo
     endfunction
   endmethods
 endclassdef
+
+%!test
+%! # build struct
+%! s = {};
+%! s.FileName = "test"
+%! s.FileSize = 100;
+%! s.NumRowGroups = 1;
+%! s.RowGroupHeights = 2;
+%! s.VariableNames = {'A'; 'B'};
+%! s.VariableTypes = {'string'; 'double'};
+%! s.VariableCompression = {'snappy'; 'none'};
+%! s.VariableEncoding = {'plain'; 'plain'};
+%! s.Version  = "1.0";
+%! c = parquet.ParquetInfo(s);
+%! class(c)
+%! assert(isobject(c));
+%! assert(class(c), "parquet.ParquetInfo");
+%! assert(c.FileName, s.FileName);
+%! assert(c.FileSize, s.FileSize);
+%! assert(c.Version, s.Version);

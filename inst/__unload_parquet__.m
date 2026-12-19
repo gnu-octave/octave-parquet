@@ -39,3 +39,6 @@ function __unload_parquet__ ()
   end_try_catch
 
 endfunction
+
+%!test
+%! # No tests needed

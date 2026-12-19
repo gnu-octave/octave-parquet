@@ -76,3 +76,6 @@ function __load_parquet__ ()
     # do nothing
   end_try_catch
 endfunction
+
+%!test
+%! # No tests needed
