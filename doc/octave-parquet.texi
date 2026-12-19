@@ -152,7 +152,7 @@ The parquetinfo function returns information about the metadata of a parquet fil
 @subsubheading Example
 @example
 @code {
-info = parquet('somefile.paraquet');
+info = parquetinfo('somefile.paraquet');
 }
 @kbd {
 info =
