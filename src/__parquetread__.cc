@@ -42,10 +42,16 @@
 #include <parquet/metadata.h>
 #include <parquet/schema.h>
 
+#include <arrow/compute/api.h>
+#include <arrow/compute/initialize.h>
+#include <arrow/compute/expression.h>
+
 #include <arrow/util/config.h>
 #include <parquet/types.h>
 
 #include <arrow/util/compression.h>
+
+namespace cp = arrow::compute;
 
 template <typename ArrowType>
 Cell arrow_column_to_cell(const std::shared_ptr<arrow::ChunkedArray>& column)
@@ -151,6 +157,116 @@ std::string column_to_octave_type(arrow::Type::type id)
   return type;
 }
 
+arrow::Result<cp::Expression>
+octave_to_expression(const octave_value& value)
+{
+    std::shared_ptr<arrow::Scalar> scalar;
+
+    if (value.is_string())
+      {
+        scalar = std::make_shared<arrow::StringScalar>(
+            value.string_value());
+      }
+    else 
+      {
+        if (value.numel() != 1)
+          return arrow::Status::Invalid("value currently must be scalar");
+
+        if (value.is_bool_scalar())
+          scalar = std::make_shared<arrow::BooleanScalar>(
+            value.bool_value());
+        else if (value.is_int8_type())
+          scalar = std::make_shared<arrow::Int8Scalar>(
+            value.int8_scalar_value());
+        else if (value.is_uint8_type())
+          scalar = std::make_shared<arrow::UInt8Scalar>(
+            value.uint8_scalar_value());
+        else if (value.is_int16_type())
+          scalar = std::make_shared<arrow::Int16Scalar>(
+            value.int16_scalar_value());
+        else if (value.is_uint16_type())
+          scalar = std::make_shared<arrow::UInt16Scalar>(
+            value.uint16_scalar_value());
+        else if (value.is_int32_type())
+          scalar = std::make_shared<arrow::Int32Scalar>(
+            value.int32_scalar_value());
+        else if (value.is_uint32_type())
+          scalar = std::make_shared<arrow::UInt32Scalar>(
+            value.uint32_scalar_value());
+        else if (value.is_int64_type())
+          scalar = std::make_shared<arrow::Int64Scalar>(
+            value.int64_scalar_value());
+        else if (value.is_uint64_type())
+          scalar = std::make_shared<arrow::UInt64Scalar>(
+            value.uint64_scalar_value());
+        else if (value.is_real_scalar())
+          scalar = std::make_shared<arrow::DoubleScalar>(
+            value.double_value());
+        else
+          return arrow::Status::Invalid("Unsupported Octave value type");
+      }
+
+   return cp::literal(scalar);
+}
+
+cp::Expression
+make_row_filter(const std::string& rowname,
+                const std::string& comparetype,
+                const cp::Expression& val)
+{
+  auto field = cp::field_ref(rowname);
+
+  //std::cout << "make_row_filter " << field.ToString()  << " " << comparetype << " " << val.ToString()  << std::endl;
+
+  if (comparetype == "==")
+    return cp::equal(field, val);
+  else if (comparetype == "!=")
+    return cp::not_equal(field, val);
+  else if (comparetype == "<")
+    return cp::less(field, val);
+  else if (comparetype == "<=")
+    return cp::less_equal(field, val);
+  else if (comparetype == ">")
+    return cp::greater(field, val);
+  else if (comparetype == ">=")
+    return cp::greater_equal(field, val);
+
+  throw std::invalid_argument("Unsupported comparison operator " + comparetype);
+}
+
+cp::Expression process_rowfilter (const octave_map &om)
+{
+  octave_value left = om.getfield("left")(0);
+  octave_value right = om.getfield("right")(0);
+  std::string comparetype = om.getfield("type")(0).string_value();
+
+  if (comparetype == "|" || comparetype == "&")
+    {
+      cp::Expression lexp = process_rowfilter(left.map_value());
+      cp::Expression rexp = process_rowfilter(right.map_value());
+      if (comparetype == "|")
+        return cp::or_(lexp, rexp);
+      if (comparetype == "&")
+        return cp::and_(lexp, rexp);
+    }
+  else if (comparetype == "!")
+    { 
+      cp::Expression lexp = process_rowfilter(left.map_value());
+      return cp::not_(lexp);
+    }
+  else
+    {
+      auto value = octave_to_expression(right);
+
+      if (!value.ok())
+        throw std::runtime_error(value.status().ToString());
+
+      return make_row_filter(left.string_value(), comparetype, *value);
+    }
+
+  return cp::literal(true);
+}
+
 
 // PKG_ADD: autoload ("__parquetread__", "__octave_parquet__.oct");
 DEFUN_DLD(__parquetread__, args, nargout,
@@ -164,6 +280,7 @@ Private function\n \
   std::vector<std::string> columnnames;
   std::vector<int> row_groups;
   std::string outputtype = "auto";
+  octave_map rowfilter;
 
   if (args.length () < 0 || !args(0).is_string())
     {
@@ -223,6 +340,7 @@ Private function\n \
             }
           else if (name == "RowFilter")
             {
+              rowfilter = val.map_value();
             }
           else if (name == "VariableNamingRule")
             {
@@ -383,7 +501,6 @@ Private function\n \
               if (row_groups[i] >= metadata->num_row_groups())
                 throw std::runtime_error(std::string("RowGroups index exceeds the number of row groups"));
             }
-
         }
 
       // Read the table
@@ -407,6 +524,42 @@ Private function\n \
         throw std::runtime_error(status.ToString());
 #endif
 
+      // row filter
+      if (! rowfilter.isempty())
+        {
+          auto status = arrow::compute::Initialize();
+
+          if (!status.ok())
+            throw std::runtime_error(status.ToString());
+
+          arrow::compute::Expression filter = process_rowfilter(rowfilter);
+
+          auto batches = table->CombineChunksToBatch();
+          if (!batches.ok())
+            throw std::runtime_error(batches.status().ToString());
+
+          arrow::compute::ExecBatch batch(**batches);
+
+          auto bound_filter = filter.Bind(*table->schema());
+
+          if (!bound_filter.ok())
+            throw std::runtime_error(bound_filter.status().ToString());
+
+          auto mask = arrow::compute::ExecuteScalarExpression(
+            *bound_filter, batch);
+
+          if (!mask.ok())
+            throw std::runtime_error(mask.status().ToString());
+
+          auto filtered = arrow::compute::Filter(
+            arrow::Datum(table), *mask);
+
+          if (!filtered.ok())
+            throw std::runtime_error(filtered.status().ToString());
+
+          table = filtered->table();
+        }
+
       octave_map info;
       for (int col = 0; col < table->num_columns(); ++col)
         {
@@ -416,62 +569,62 @@ Private function\n \
           if (type == "double")
             {
               Cell cell = arrow_column_to_cell<arrow::DoubleArray>(column);
-              info.setfield(table->field(col)->name(), octave_value(cell));
+              info.setfield(table->field(col)->name(), cell);
             }
           else if (type == "single")
             {
               Cell cell = arrow_column_to_cell<arrow::FloatArray>(column);
-              info.setfield(table->field(col)->name(), octave_value(cell));
+              info.setfield(table->field(col)->name(), cell);
             }
           else  if (type == "logical")
             {
               Cell cell = arrow_column_to_cell<arrow::BooleanArray>(column);
-              info.setfield(table->field(col)->name(), octave_value(cell));
+              info.setfield(table->field(col)->name(), cell);
             }
           else  if (type == "int8")
             {
               Cell cell = arrow_column_to_cell<arrow::Int8Array>(column);
-              info.setfield(table->field(col)->name(), octave_value(cell));
+              info.setfield(table->field(col)->name(), cell);
             }
           else  if (type == "uint8")
             {
               Cell cell = arrow_column_to_cell<arrow::UInt8Array>(column);
-              info.setfield(table->field(col)->name(), octave_value(cell));
+              info.setfield(table->field(col)->name(), cell);
             }
           else  if (type == "int16")
             {
               Cell cell = arrow_column_to_cell<arrow::Int16Array>(column);
-              info.setfield(table->field(col)->name(), octave_value(cell));
+              info.setfield(table->field(col)->name(), cell);
             }
           else  if (type == "uint16")
             {
               Cell cell = arrow_column_to_cell<arrow::UInt16Array>(column);
-              info.setfield(table->field(col)->name(), octave_value(cell));
+              info.setfield(table->field(col)->name(), cell);
             }
           else  if (type == "int32")
             {
               Cell cell = arrow_column_to_cell<arrow::Int32Array>(column);
-              info.setfield(table->field(col)->name(), octave_value(cell));
+              info.setfield(table->field(col)->name(), cell);
             }
           else  if (type == "uint32")
             {
               Cell cell = arrow_column_to_cell<arrow::UInt32Array>(column);
-              info.setfield(table->field(col)->name(), octave_value(cell));
+              info.setfield(table->field(col)->name(), cell);
             }
           else  if (type == "int64")
             {
               Cell cell = arrow_column_to_cell<arrow::Int64Array>(column);
-              info.setfield(table->field(col)->name(), octave_value(cell));
+              info.setfield(table->field(col)->name(), cell);
             }
           else  if (type == "uint64")
             {
               Cell cell = arrow_column_to_cell<arrow::UInt64Array>(column);
-              info.setfield(table->field(col)->name(), octave_value(cell));
+              info.setfield(table->field(col)->name(), cell);
             }
           else
            {
              Cell cell = arrow_column_to_cellstr(column);
-             info.setfield(table->field(col)->name(), octave_value(cell));
+             info.setfield(table->field(col)->name(), cell);
            }
         }
 

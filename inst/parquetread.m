@@ -45,6 +45,7 @@ function retval = parquetread (filename, varargin)
   endif
 
   outputtype = "auto";
+  readargs = {};
  
   if nargin > 1
     if mod (numel(varargin), 2) != 0
@@ -80,20 +81,26 @@ function retval = parquetread (filename, varargin)
       elseif strcmp(n, "RowStep")
         # currently ignoring
       elseif strcmp(n, "RowFilter")
-        # currently ignoring
+        if ! isa(v, "rowfilter")
+          error ("Expected RowFilter as a rowfilter object");
+        endif
+        v = expressionTree(v);
       elseif strcmp(n, "VariableNamingRule")
         # currently ignoring
       elseif strcmp(n, "RowGroups")
         if !isnumeric(v)
-          error ("Expected RowrGroups as number scalar or vector.");
+          error ("Expected RowGroups as number scalar or vector.");
         endif
       else
         error ("Unknown property '%s'", n);
       endif
+
+      readargs{end+1} = n;
+      readargs{end+1} = v;
     endfor
   endif
 
-  retval = __parquetread__ (filename, varargin{:});
+  retval = __parquetread__ (filename, readargs{:});
 
   if strcmp(outputtype, "auto")
     if exist ("struct2table") != 0

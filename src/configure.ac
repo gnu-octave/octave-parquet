@@ -151,7 +151,7 @@ AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 PKG_PROG_PKG_CONFIG
 
 # Check for Parquet (e.g., minimum version 1.0.0)
-PKG_CHECK_MODULES([PARQUET], [parquet >= 1.0.0], [
+PKG_CHECK_MODULES([PARQUET], [parquet >= 17.0.0], [
     AC_DEFINE([HAVE_PARQUET], [1], [Define if Apache Parquet is available])
     have_parquet=yes
 ], [
@@ -160,6 +160,17 @@ PKG_CHECK_MODULES([PARQUET], [parquet >= 1.0.0], [
 ])
 if test $have_parquet = no; then
  AC_MSG_ERROR([*** Could not find parquet - development headers not installed?])
+fi
+
+PKG_CHECK_MODULES([ARROW_COMPUTE], [arrow-compute >= 17.0.0], [
+    AC_DEFINE([HAVE_ARROW_COMPUTE], [1], [Define if Apache Arrow Compute is available])
+    have_arrow_compute=yes
+], [
+    have_arrow_compute=no
+    AC_MSG_WARN([Apache arrow-compute not found via pkg-config])
+])
+if test $have_arrow_compute = no; then
+ AC_MSG_ERROR([*** Could not find arrow-compute - development headers not installed?])
 fi
 
 AC_CONFIG_FILES([Makefile])
