@@ -59,6 +59,7 @@ real_target_dir  := $(realpath .)/$(target_dir)
 installation_dir := $(real_target_dir)/.installation
 package_list     := $(installation_dir)/.octave_packages
 install_stamp    := $(installation_dir)/.install_stamp
+release_stamp    := $(real_target_dir)/.release_stamp
 
 ## These can be set by environment variables which allow to easily
 ## test with different Octave versions.
@@ -127,6 +128,9 @@ release: dist html
 dist: $(release_tarball)
 html: $(html_tarball)
 
+$(release_tarball): $(release_stamp)
+	$(TAR) -cf - $(TAR_OPTIONS) -C "$(target_dir)/" "$(notdir $(release_dir))" | gzip -9n > "$@"
+
 ## An implicit rule with a recipe to build the tarballs correctly.
 %.tar.gz: %
 	$(TAR) -cf - $(TAR_OPTIONS) -C "$(target_dir)/" "$(notdir $<)" | gzip -9n > "$@"
@@ -147,14 +151,14 @@ clean-tarballs:
 ##    * note that if a commands needs to be run in a specific directory,
 ##      the command to "cd" needs to be on the same line.  Each line restores
 ##      the original working directory.
-$(release_dir): $(release_dir_dep)
-	-$(RM) -r "$@"
+$(release_stamp): $(release_dir_dep)
+	-$(RM) -r "$(release_dir)"
 ifeq (${vcs},hg)
-	hg archive --exclude ".hg*" --type files "$@"
+	hg archive --exclude ".hg*" --type files "$(release_dir)"
 endif
 ifeq (${vcs},git)
-	git archive --format=tar --prefix="$@/" HEAD | $(TAR) -x
-	$(RM) "$@/.gitignore"
+	git archive --format=tar --prefix="$(release_dir)/" HEAD | $(TAR) -x
+	$(RM) "$(release_dir)/.gitignore"
 endif
 ## Don't fall back to run the supposed necessary contents of
 ## 'bootstrap' here. Users are better off if they provide
@@ -162,18 +166,19 @@ endif
 ## put in the missing 'bootstrap' file if they feel they know its
 ## necessary contents.
 ifneq (,$(wildcard src/bootstrap))
-	cd "$@/src" && ./bootstrap && $(RM) -r "autom4te.cache"
+	cd "$(release_dir)/src" && ./bootstrap && $(RM) -r "autom4te.cache"
 endif
 ## Uncomment this if your src/Makefile.in has these targets for
 ## pre-building something for the release (e.g. documentation).
 ifneq (,$(wildcard src/configure))
-	cd "$@/src" && ./configure && $(MAKE) prebuild && \
+	cd "$(release_dir)/src" && ./configure && $(MAKE) prebuild && \
 	  $(MAKE) distclean && $(RM) Makefile
 endif
 ifneq (,$(wildcard doc/mkfuncdocs.py))
-	$(MAKE) -C "$@" docs
+	$(MAKE) -C "$(release_dir)" docs
 endif
-	${FIX_PERMISSIONS} "$@"
+	${FIX_PERMISSIONS} "$(release_dir)"
+	touch $@
 
 run_in_place = $(OCTAVE) --eval ' pkg ("local_list", "$(package_list)"); ' \
                          --eval ' pkg ("load", "$(package)"); '
