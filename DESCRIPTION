@@ -3,11 +3,11 @@ Version: 0.0.1
 Date: 2026-11-16
 Author: John Donoghue <john.donoghue@ieee.org>
 Maintainer: John Donoghue <john.donoghue@ieee.org>
-Title: Octave ODBC Toolkit
+Title: Octave Parquet Toolkit
 Description: Basic Octave implementation for parquet read/write
 Categories: IO
 Depends: octave (>= 6.0.0)
-OptionalDepends: datatypes
+OptionalDepends: datatypes (>= 1.6.3)
 #BuildRequires: parquet-libs-devel
 SystemRequirements: parquet-libs
 License: GPLv3+
