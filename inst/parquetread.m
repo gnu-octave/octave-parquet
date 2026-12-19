@@ -40,8 +40,6 @@
 ## Included for compatability, but currently not implemented in parquetread
 ## @item TimeStep
 ## Included for compatability, but currently not implemented in parquetread
-## @item RowStep
-## Included for compatability, but currently not implemented in parquetread
 ## @item RowTimes
 ## Included for compatability, but currently not implemented in parquetread
 ## @item RowFilter
@@ -102,8 +100,6 @@ function retval = parquetread (filename, varargin)
       elseif strcmp(n, "SampleRate")
         # currently ignoring
       elseif strcmp(n, "TimeStep")
-        # currently ignoring
-      elseif strcmp(n, "RowStep")
         # currently ignoring
       elseif strcmp(n, "RowFilter")
         if ! isa(v, "rowfilter")
