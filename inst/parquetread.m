@@ -139,6 +139,7 @@ endfunction
 %! assert(isstruct(s));
 
 %!xtest
+%! # expected fail if no datatypes
 %! n = file_in_loadpath("data/outages.parquet");
 %! s = parquetread(n, "OutputType", "table");
 %! assert(isa(s, "table"));

@@ -80,6 +80,7 @@ endfunction
 %! delete n;
 
 %!xtest
+%! # expected fail if no datatypes
 %! n = tempname();
 %! s = struct("Id", {[1;2;3]}, "Name", {{'Name A';'Name2';'Name 3'}});
 %! s = struct2table(s);
