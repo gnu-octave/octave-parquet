@@ -17,7 +17,7 @@
 ## -*- texinfo -*- 
 ## @deftypefn {} {@var{retval} =} parquetread (@var{filename})
 ## @deftypefnx {} {@var{retval} =} parquetread (@var{filename}, @var{propertyname}, @var{propertyvalue} @dots{})
-## Retrieve information about a parquet file.
+## Retrieve data from a parquet file.
 ##
 ## @subsubheading Inputs
 ## @var{filename} - filename to read
@@ -29,11 +29,36 @@
 ## @table @asis
 ## @item OutputType
 ## String type that the data will be returned as.@*
-## 'auto' - 
+## 'auto' - output as a table if table availability is available, otherwise as a  struct array.@*
+## 'table' - output as a table, or error if the functionality does not exist.@*
+## 'structure' - output always as an array structure
+## @item SelectedVariableNames
+## An cellstr of columns to retrieve. 
+## @item StartTime
+## Included for compatability, but currently not implemented in parquetread
+## @item SampleRate
+## Included for compatability, but currently not implemented in parquetread
+## @item TimeStep
+## Included for compatability, but currently not implemented in parquetread
+## @item RowStep
+## Included for compatability, but currently not implemented in parquetread
+## @item RowTimes
+## Included for compatability, but currently not implemented in parquetread
+## @item RowFilter
+## A rowfilter for constraints on the data extraction. 
+## @item VariableNamingRule
+## Included for compatability, but currently not implemented in parquetread
+## @item RowGroups
+## Numeric scalar or vector for the row groups to pull data from.
 ## @end table
 ##
 ## @subsubheading Outputs
-## @var{retval} - struct containing information about the file.
+## @var{retval} - struct/table containing the file data.
+##
+## @subsubheading Additional Notes
+## Row filtering and table output is implemented using rowfilter
+## and table from the datatypes package. It will be loaded if
+## the package is available on load of the parquet package.
 ##
 ## @seealso{parquetinfo}
 ## @end deftypefn
@@ -41,7 +66,7 @@
 function retval = parquetread (filename, varargin)
   # is file a url ?
   if nargin < 1 || !ischar(filename)
-    error ("Expected inpput of filename");
+    error ("Expected input of filename");
   endif
 
   outputtype = "auto";

@@ -22,6 +22,9 @@ After installation, load the package in order to use it.
 
 **Note:** The package needs to loaded each time Octave is run in order to use the package.
 
+If the datatypes package is available, it will be loaded to provide rowfilter
+and table functionality.
+
 ### Running tests
 
 The test suite can be run in octave using the command:

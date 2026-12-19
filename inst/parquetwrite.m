@@ -16,12 +16,17 @@
 
 ## -*- texinfo -*- 
 ## @deftypefn {} {} parquetwrite (@var{filename}, @var{data})
+## @deftypefnx {} {} parquetwrite (@var{filename}, @var{data}, @var{propertyname}, @var{propertyvalue} @dots{})
 ## Write data to a parquet file.
 ##
 ## @subsubheading Inputs
 ## @var{filename} - filename to read
 ##
 ## @var{data} - data to write to file (either a table or a struct)
+##
+## @var{propertyname}, @var{propertyvalue} - property name/value pairs.
+##
+## Currently the input properties are ignored.
 ##
 ## @subsubheading Outputs
 ## N/A

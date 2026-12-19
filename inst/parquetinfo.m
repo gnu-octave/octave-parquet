@@ -22,9 +22,9 @@
 ## @var{filename} - filename to read
 ##
 ## @subsubheading Outputs
-## @var{retval} - struct containing information about the file.
+## @var{retval} - ParquetInfo object containing information about the file.
 ##
-## The struct will contain the following field names:
+## The object contains the following field names:
 ## @table @asis
 ## @item FileName
 ## Filename of the file

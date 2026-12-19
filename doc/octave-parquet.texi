@@ -136,6 +136,9 @@ pkg load parquet
 
 The toolkit must be loaded on each @acronym{GNU} Octave session.
 
+If the datatypes package is available, it will also be loaded when parquet package is loaded
+to provide rowfilter and table support.
+
 @c -------------------------------------------------------------------------
 @node Basic Usage Overview
 @chapter Basic Usage Overview
@@ -153,7 +156,7 @@ info = parquet('somefile.paraquet');
 }
 @kbd {
 info =
-  scalar structure containing the fields:
+  parquet.ParquetInfo with properties:
 
     FileName = somefile.paraquet
     FileSize = 542
