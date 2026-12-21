@@ -443,15 +443,15 @@ Private function\n \
         throw std::runtime_error(status.ToString());
 #else
 
-      auto result = parquet::arrow::FileReader::Make(
+      auto mresult = parquet::arrow::FileReader::Make(
         arrow::default_memory_pool(),
         std::move(parquet_reader));
 
-      if (!result.ok())
+      if (!mresult.ok())
         //error("%s", result.status().ToString().c_str());
-        throw std::runtime_error(result.status().ToString());
+        throw std::runtime_error(mresult.status().ToString());
 
-      reader = std::move(*result);
+      reader = std::move(*mresult);
 #endif
 
       // get column indices etc 
