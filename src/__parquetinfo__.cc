@@ -32,15 +32,13 @@
 # include <octave/interpreter.h>
 #endif
 
-#include <octave/file-stat.h>
-
 #include <parquet/file_reader.h>
 #include <parquet/metadata.h>
 #include <parquet/schema.h>
-
-#include <arrow/util/config.h>
 #include <parquet/types.h>
 
+#include <arrow/util/config.h>
+#include <arrow/io/file.h>
 #include <arrow/util/compression.h>
 
 std::string compression_to_string(parquet::Compression::type codec)
@@ -137,18 +135,21 @@ Private function\n \
 
   std::string filename = args(0).string_value();
 
-  // we seem to crash if use a const here
-  char namebuff[filename.length () + 1];
-  strcpy(namebuff, filename.c_str());
-  OCTAVE__FILE_STAT stat(namebuff);
-
-  off_t filesize = stat.size();
-
   try
     {
-      // Open the Parquet file and read its footer metadata.
-      auto reader =
-        parquet::ParquetFileReader::OpenFile(filename);
+      // open file fize
+      auto file = arrow::io::ReadableFile::Open(filename);
+      if (!file.ok())
+        throw std::runtime_error(file.status().ToString());
+
+      auto size = (*file)->GetSize();
+      if (!size.ok())
+      throw std::runtime_error(size.status().ToString());
+
+      int64_t filesize = *size;
+
+      // read the footer metadata.
+      auto reader = parquet::ParquetFileReader::Open(*file);
 
       auto metadata = reader->metadata();
       auto schema = metadata->schema();
