@@ -47,7 +47,7 @@ navigation:
 <dd><p>Number of row groups in the file.
  </p></dd>
 <dt>RowGroupHeights</dt>
-<dd><p>Number of rows in each rowgroup
+<dd><p>Number of rows in each row group
  </p></dd>
 <dt>VariableNames</dt>
 <dd><p>string array of the variable names

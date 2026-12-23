@@ -31,9 +31,9 @@ navigation:
 <dd><p>Write data to a parquet file.
 </p>
 <h4 class="subsubheading" id="Inputs"><span>Inputs</span></h4>
-<p><var class="var">filename</var> - filename to read
+<p><var class="var">filename</var> - filename to write
 </p>
-<p><var class="var">data</var> - data to write to file (either a table or a struct)
+<p><var class="var">data</var> - data to write to file (either a table or a structure)
 </p>
 <p><var class="var">propertyname</var>, <var class="var">propertyvalue</var> - property name/value pairs.
 </p>

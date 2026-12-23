@@ -45,7 +45,7 @@ navigation:
   <ul class="toc-numbered-mark">
     <li><a id="toc-Obtaining-Information-on-a-Parquet-File" href="#Obtaining-Information-on-a-Parquet-File">2.1 Obtaining Information on a Parquet File</a></li>
     <li><a id="toc-Read-data-from-a-parquet-file" href="#Read-data-from-a-parquet-file">2.2 Read data from a parquet file</a></li>
-    <li><a id="toc-Write-data-to-a-paraquet-file" href="#Write-data-to-a-paraquet-file">2.3 Write data to a paraquet file</a></li>
+    <li><a id="toc-Write-data-to-a-parquet-file" href="#Write-data-to-a-parquet-file">2.3 Write data to a parquet file</a></li>
   </ul></li>
   <li><a id="toc-Function-Reference" href="#Function-Reference">3 Function Reference</a>
   <ul class="toc-numbered-mark">
@@ -73,13 +73,13 @@ or can be installed in an off-line mode via a downloaded tarball.
 <p>The toolkit has a dependency on the Apache Parquet library (<a class="url" href="https://parquet.apache.org/">https://parquet.apache.org/</a>), so it must be installed in order
 to successfully install the toolkit.
 </p>
-<p>The toolkit must be then be loaded once per each <abbr class="acronym">GNU</abbr> Octave session in order to use its functionality.
+<p>The toolkit must then be loaded once per each <abbr class="acronym">GNU</abbr> Octave session in order to use its functionality.
 </p>
 <div class="section-level-extent" id="Online-Direct-install">
 <h3 class="section">1.1 Online Direct install</h3>
 <a class="index-entry-id" id="index-Online-install"></a>
-<p>With an internet connection available, the octave parquet package can be installed from
-the octave-sqlite website using the following command within <abbr class="acronym">GNU</abbr> Octave:
+<p>With an internet connection available, the Octave Parquet package can be installed from
+the octave-parquet website using the following command within <abbr class="acronym">GNU</abbr> Octave:
 </p>
 <div class="example">
 <pre class="example-preformatted">pkg install https://github.com/gnu-octave/octave-parquet/releases/download/v0.0.1/octave-parquet-0.0.1.tar.gz
@@ -88,7 +88,7 @@ the octave-sqlite website using the following command within <abbr class="acrony
 <abbr class="acronym">GNU</abbr> Octave:
 </p>
 <div class="example">
-<pre class="example-preformatted">pkg install -forge  parquet
+<pre class="example-preformatted">pkg install -forge parquet
 </pre></div>
 <p>The latest released version of the toolkit will be downloaded and installed.
 </p>
@@ -131,12 +131,12 @@ to provide rowfilter and table support.
 <h4 class="subsubheading" id="Example">Example</h4>
 <div class="example">
 <pre class="example-preformatted"><code class="code">
-info = parquet('somefile.paraquet');
+info = parquetinfo('somefile.parquet');
 </code>
 <kbd class="kbd">
 info =
   parquet.ParquetInfo with properties:
-    FileName = somefile.paraquet
+    FileName = somefile.parquet
     FileSize = 542
     NumRowGroups = 1
     RowGroupHeights = 3
@@ -167,25 +167,25 @@ info =
 <div class="section-level-extent" id="Read-data-from-a-parquet-file">
 <h3 class="section">2.2 Read data from a parquet file</h3>
 <a class="index-entry-id" id="index-Read-data-from-a-parquet-file"></a>
-<p>To readdata from a parquet file, use the parquetread function.
+<p>To read data from a parquet file, use the parquetread function.
 </p>
 <h4 class="subsubheading" id="Example-1">Example</h4>
 <div class="example">
 <pre class="example-preformatted"><code class="code">
-data = parquetread(&quot;somefile.paraquet&quot;)
+data = parquetread(&quot;somefile.parquet&quot;)
 </code>
 </pre></div>
 </div>
-<div class="section-level-extent" id="Write-data-to-a-paraquet-file">
-<h3 class="section">2.3 Write data to a paraquet file</h3>
-<a class="index-entry-id" id="index-Write-data-to-a-paraquet-file"></a>
-<p>To write data to a paraquet file, use the paraquetwrite function
+<div class="section-level-extent" id="Write-data-to-a-parquet-file">
+<h3 class="section">2.3 Write data to a parquet file</h3>
+<a class="index-entry-id" id="index-Write-data-to-a-parquet-file"></a>
+<p>To write data to a parquet file, use the parquetwrite function
 </p>
 <h4 class="subsubheading" id="Example-2">Example</h4>
 <div class="example">
 <pre class="example-preformatted"><code class="code">
   data = struct(&quot;Id&quot;, {[1,2,3]}, &quot;Name&quot;, {{'Name A','Name2','Name 3'}});
-  paraquetwrite('test.paraquet&quot;, data);
+  parquetwrite('test.parquet&quot;, data);
 </code>
 </pre></div>
 <p>Data can be a struct or a table.
@@ -196,7 +196,7 @@ data = parquetread(&quot;somefile.paraquet&quot;)
 <div class="chapter-level-extent" id="Function-Reference">
 <h2 class="chapter" id="Function-Reference-1">3 Function Reference</h2>
 <a class="index-entry-id" id="index-Function-Reference"></a>
-<p>The functions currently available in the toolkit are described below;
+<p>The functions currently available in the toolkit are described below:
 </p>
 <hr>
 <div class="section-level-extent" id="File-I_002fO">
@@ -227,7 +227,7 @@ data = parquetread(&quot;somefile.paraquet&quot;)
 <dd><p>Number of row groups in the file.
 </p></dd>
 <dt>RowGroupHeights</dt>
-<dd><p>Number of rows in each rowgroup
+<dd><p>Number of rows in each row group
 </p></dd>
 <dt>VariableNames</dt>
 <dd><p>string array of the variable names
@@ -266,30 +266,30 @@ data = parquetread(&quot;somefile.paraquet&quot;)
 <dl class="table">
 <dt>OutputType</dt>
 <dd><p>String type that the data will be returned as.<br>
- &rsquo;auto&rsquo; - output as a table if table availability is available, otherwise as a  struct array.<br>
+ &rsquo;auto&rsquo; - output as a table if table availability is available, otherwise as a structure array.<br>
  &rsquo;table&rsquo; - output as a table, or error if the functionality does not exist.<br>
  &rsquo;structure&rsquo; - output always as an array structure
 </p></dd>
 <dt>SelectedVariableNames</dt>
-<dd><p>An cellstr of columns to retrieve.
+<dd><p>An cell array of string values for the columns to retrieve.
 </p></dd>
 <dt>StartTime</dt>
-<dd><p>Included for compatability, but currently not implemented in parquetread
+<dd><p>Included for compatibility, but currently not implemented in parquetread
 </p></dd>
 <dt>SampleRate</dt>
-<dd><p>Included for compatability, but currently not implemented in parquetread
+<dd><p>Included for compatibility, but currently not implemented in parquetread
 </p></dd>
 <dt>TimeStep</dt>
-<dd><p>Included for compatability, but currently not implemented in parquetread
+<dd><p>Included for compatibility, but currently not implemented in parquetread
 </p></dd>
 <dt>RowTimes</dt>
-<dd><p>Included for compatability, but currently not implemented in parquetread
+<dd><p>Included for compatibility, but currently not implemented in parquetread
 </p></dd>
 <dt>RowFilter</dt>
 <dd><p>A rowfilter for constraints on the data extraction.
 </p></dd>
 <dt>VariableNamingRule</dt>
-<dd><p>Included for compatability, but currently not implemented in parquetread
+<dd><p>Included for compatibility, but currently not implemented in parquetread
 </p></dd>
 <dt>RowGroups</dt>
 <dd><p>Numeric scalar or vector for the row groups to pull data from.
@@ -299,7 +299,7 @@ data = parquetread(&quot;somefile.paraquet&quot;)
 <p><var class="var">retval</var> - struct/table containing the file data.
 </p>
 <h4 class="subsubheading" id="Additional-Notes">Additional Notes</h4>
-<p>Row filtering and table output is implemented using rowfilter
+<p>Row filtering and table output are implemented using rowfilter
  and table from the datatypes package. It will be loaded if
  the package is available on load of the parquet package.
 </p>
@@ -315,9 +315,9 @@ data = parquetread(&quot;somefile.paraquet&quot;)
 <dd><p>Write data to a parquet file.
 </p>
 <h4 class="subsubheading" id="Inputs-2">Inputs</h4>
-<p><var class="var">filename</var> - filename to read
+<p><var class="var">filename</var> - filename to write
 </p>
-<p><var class="var">data</var> - data to write to file (either a table or a struct)
+<p><var class="var">data</var> - data to write to file (either a table or a structure)
 </p>
 <p><var class="var">propertyname</var>, <var class="var">propertyvalue</var> - property name/value pairs.
 </p>
@@ -1047,7 +1047,7 @@ first, please read <a class="url" href="http://www.gnu.org/philosophy/why-not-lg
 <tr><td colspan="2"><hr></td></tr>
 <tr><th class="index-letter-header-printindex cp-letter-header-printindex" colspan="2" id="Index_cp_letter-W">W</th></tr>
 <tr><td class="printindex-index-entry"><a href="#index-warranty">warranty</a></td><td class="printindex-index-section"><a href="#Copying">Copying</a></td></tr>
-<tr><td class="printindex-index-entry"><a href="#index-Write-data-to-a-paraquet-file">Write data to a paraquet file</a></td><td class="printindex-index-section"><a href="#Basic-Usage-Overview">Basic Usage Overview</a></td></tr>
+<tr><td class="printindex-index-entry"><a href="#index-Write-data-to-a-parquet-file">Write data to a parquet file</a></td><td class="printindex-index-section"><a href="#Basic-Usage-Overview">Basic Usage Overview</a></td></tr>
 <tr><td colspan="2"><hr></td></tr>
 </table>
 <table class="index-letters-footer-printindex cp-letters-footer-printindex"><tr><th>Jump to: &nbsp; </th><td><a class="summary-letter-printindex" href="#Index_cp_letter-B"><b>B</b></a>
