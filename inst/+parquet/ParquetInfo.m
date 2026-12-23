@@ -62,16 +62,15 @@ classdef ParquetInfo
       if nargin == 0
         return;
       endif
-    obj.FileName = s.FileName;
-    obj.FileSize = s.FileSize;
-    obj.NumRowGroups = s.NumRowGroups;
-    obj.RowGroupHeights = s.RowGroupHeights;
-    obj.VariableNames = s.VariableNames;
-    obj.VariableTypes = s.VariableTypes;
-    obj.VariableCompression = s.VariableCompression;
-    obj.VariableEncoding = s.VariableEncoding;
-    obj.Version = s.Version;
- 
+      obj.FileName = s.FileName;
+      obj.FileSize = s.FileSize;
+      obj.NumRowGroups = s.NumRowGroups;
+      obj.RowGroupHeights = s.RowGroupHeights;
+      obj.VariableNames = s.VariableNames;
+      obj.VariableTypes = s.VariableTypes;
+      obj.VariableCompression = s.VariableCompression;
+      obj.VariableEncoding = s.VariableEncoding;
+      obj.Version = s.Version;
     endfunction
   endmethods
 
@@ -88,7 +87,7 @@ endclassdef
 %!test
 %! # build struct
 %! s = {};
-%! s.FileName = "test"
+%! s.FileName = "test";
 %! s.FileSize = 100;
 %! s.NumRowGroups = 1;
 %! s.RowGroupHeights = 2;
