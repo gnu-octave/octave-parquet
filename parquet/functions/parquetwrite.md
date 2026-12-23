@@ -2,7 +2,7 @@
 layout: "default"
 permalink: "/functions/12_parquetwrite/"
 pkg_name: "parquet"
-pkg_version: "0.0.1"
+pkg_version: "0.0.2"
 pkg_description: "Basic Octave implementation for parquet read/write"
 title: "Parquet Toolkit - parquetwrite"
 category: "File I/O"

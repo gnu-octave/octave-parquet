@@ -3,7 +3,7 @@ layout: "default"
 permalink: "/manual/"
 title: "Parquet Toolkit - Manual"
 pkg_name: "parquet"
-version: "0.0.1"
+version: "0.0.2"
 description: "Basic Octave implementation for parquet read/write"
 navigation:
 - id: "overview"
@@ -82,7 +82,7 @@ to successfully install the toolkit.
 the octave-parquet website using the following command within <abbr class="acronym">GNU</abbr> Octave:
 </p>
 <div class="example">
-<pre class="example-preformatted">pkg install https://github.com/gnu-octave/octave-parquet/releases/download/v0.0.1/octave-parquet-0.0.1.tar.gz
+<pre class="example-preformatted">pkg install https://github.com/gnu-octave/octave-parquet/releases/download/v0.0.2/octave-parquet-0.0.2.tar.gz
 </pre></div>
 <p>On Octave 7.2 and later, the package can be installed using the following command within
 <abbr class="acronym">GNU</abbr> Octave:
@@ -100,7 +100,7 @@ the octave-parquet website using the following command within <abbr class="acron
 <abbr class="acronym">GNU</abbr> Octave, the package can be installed using the following command within <abbr class="acronym">GNU</abbr> Octave:
 </p>
 <div class="example">
-<pre class="example-preformatted">pkg install octave-parquet-0.0.1.tar.gz
+<pre class="example-preformatted">pkg install octave-parquet-0.0.2.tar.gz
 </pre></div>
 </div>
 <div class="section-level-extent" id="Loading">

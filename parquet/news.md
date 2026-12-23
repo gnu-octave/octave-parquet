@@ -3,7 +3,7 @@ layout: "default"
 permalink: "/news/"
 title: "Parquet Toolkit - News"
 pkg_name: "parquet"
-version: "0.0.1"
+version: "0.0.2"
 description: "Basic Octave implementation for parquet read/write"
 navigation:
 - id: "overview"
@@ -19,8 +19,12 @@ navigation:
   url: "/manual"
 ---
 <pre>
-Summary of important user-visible changes for parquet
+Summary of important user-visible changes for parquet 0.0.2
 -------------------------------------------------------------------
 
+* Updates for using cxx-20 needed for arrow v23+
+
+Summary of important user-visible changes for parquet 0.0.1
+-------------------------------------------------------------------
  * First release
 </pre>
