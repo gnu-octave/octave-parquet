@@ -162,6 +162,40 @@ if test $have_parquet = no; then
  AC_MSG_ERROR([*** Could not find parquet - development headers not installed?])
 fi
 
+PKG_CHECK_MODULES([ARROW], [arrow >= 17.0.0], [
+    AC_DEFINE([HAVE_ARROW], [1], [Define if Apache Arrow is available])
+    have_arrow=yes
+], [
+    have_arrow=no
+    AC_MSG_WARN([Apache Arrow not found via pkg-config])
+])
+if test $have_arrow = no; then
+ AC_MSG_ERROR([*** Could not find parquet - development headers not installed?])
+else
+  AC_MSG_CHECKING([Apache Arrow version])
+  ARROW_VERSION=`$PKG_CONFIG --modversion arrow`
+  AC_MSG_RESULT([$ARROW_VERSION])
+
+  AC_MSG_CHECKING([C++ standard required by Apache Arrow])
+  # Check whether C++20 is required by Apache Arrow
+  AS_IF([test -n "$ARROW_VERSION"], [
+    arrow_major_version=`echo "$ARROW_VERSION" | sed 's/\..*//'`
+
+  AS_IF([test "$arrow_major_version" -ge 23], [
+    ARROW_CXXFLAGS="-std=c++20"
+    ], [
+    ARROW_CXXFLAGS=""
+    ])
+  ])
+  AS_IF([test -n "$ARROW_CXXFLAGS"], [
+  AC_MSG_RESULT([C++20])
+  ], [
+    AC_MSG_RESULT([default])
+  ])
+
+  AC_SUBST([ARROW_CXXFLAGS])
+fi
+
 PKG_CHECK_MODULES([ARROW_COMPUTE], [arrow-compute >= 17.0.0], [
     AC_DEFINE([HAVE_ARROW_COMPUTE], [1], [Define if Apache Arrow Compute is available])
     have_arrow_compute=yes
@@ -172,6 +206,7 @@ PKG_CHECK_MODULES([ARROW_COMPUTE], [arrow-compute >= 17.0.0], [
 if test $have_arrow_compute = no; then
  AC_MSG_ERROR([*** Could not find arrow-compute - development headers not installed?])
 fi
+
 
 AC_CONFIG_FILES([Makefile])
 AC_OUTPUT
