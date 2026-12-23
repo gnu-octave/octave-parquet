@@ -96,12 +96,12 @@ The toolkit has a dependency on the Apache Parquet library (@url{https://parquet
 }), so it must be installed in order
 to successfully install the toolkit.
 
-The toolkit must be then be loaded once per each @acronym{GNU} Octave session in order to use its functionality.
+The toolkit must then be loaded once per each @acronym{GNU} Octave session in order to use its functionality.
 
 @section Online Direct install
 @cindex Online install
-With an internet connection available, the octave parquet package can be installed from
-the octave-sqlite website using the following command within @acronym{GNU} Octave:
+With an internet connection available, the Octave Parquet package can be installed from
+the octave-parquet website using the following command within @acronym{GNU} Octave:
 
 @example
 pkg install https://github.com/gnu-octave/octave-parquet/releases/download/v@value{VERSION}/octave-parquet-@value{VERSION}.tar.gz
@@ -111,7 +111,7 @@ On Octave 7.2 and later, the package can be installed using the following comman
 @acronym{GNU} Octave:
 
 @example
-pkg install -forge  parquet
+pkg install -forge parquet
 @end example
 
 The latest released version of the toolkit will be downloaded and installed.
@@ -152,13 +152,13 @@ The parquetinfo function returns information about the metadata of a parquet fil
 @subsubheading Example
 @example
 @code {
-info = parquetinfo('somefile.paraquet');
+info = parquetinfo('somefile.parquet');
 }
 @kbd {
 info =
   parquet.ParquetInfo with properties:
 
-    FileName = somefile.paraquet
+    FileName = somefile.parquet
     FileSize = 542
     NumRowGroups = 1
     RowGroupHeights = 3
@@ -193,25 +193,25 @@ info =
 @section Read data from a parquet file
 @cindex Read data from a parquet file
 
-To readdata from a parquet file, use the parquetread function.
+To read data from a parquet file, use the parquetread function.
 
 @subsubheading Example
 @example
 @code {
-data = parquetread("somefile.paraquet")
+data = parquetread("somefile.parquet")
 }
 @end example
 
-@section Write data to a paraquet file
-@cindex Write data to a paraquet file
+@section Write data to a parquet file
+@cindex Write data to a parquet file
 
-To write data to a paraquet file, use the paraquetwrite function
+To write data to a parquet file, use the parquetwrite function
 
 @subsubheading Example
 @example
 @code {
   data = struct("Id", @{[1,2,3]@}, "Name", @{@{'Name A','Name2','Name 3'@}@});
-  paraquetwrite('test.paraquet", data);
+  parquetwrite('test.parquet", data);
 }
 @end example
 
@@ -222,7 +222,7 @@ Data can be a struct or a table.
 @chapter Function Reference
 @cindex Function Reference
 
-The functions currently available in the toolkit are described below;
+The functions currently available in the toolkit are described below:
 
 @include functions.texi
 

@@ -29,23 +29,23 @@
 ## @table @asis
 ## @item OutputType
 ## String type that the data will be returned as.@*
-## 'auto' - output as a table if table availability is available, otherwise as a  struct array.@*
+## 'auto' - output as a table if table availability is available, otherwise as a structure array.@*
 ## 'table' - output as a table, or error if the functionality does not exist.@*
 ## 'structure' - output always as an array structure
 ## @item SelectedVariableNames
-## An cellstr of columns to retrieve. 
+## An cell array of string values for the columns to retrieve. 
 ## @item StartTime
-## Included for compatability, but currently not implemented in parquetread
+## Included for compatibility, but currently not implemented in parquetread
 ## @item SampleRate
-## Included for compatability, but currently not implemented in parquetread
+## Included for compatibility, but currently not implemented in parquetread
 ## @item TimeStep
-## Included for compatability, but currently not implemented in parquetread
+## Included for compatibility, but currently not implemented in parquetread
 ## @item RowTimes
-## Included for compatability, but currently not implemented in parquetread
+## Included for compatibility, but currently not implemented in parquetread
 ## @item RowFilter
 ## A rowfilter for constraints on the data extraction. 
 ## @item VariableNamingRule
-## Included for compatability, but currently not implemented in parquetread
+## Included for compatibility, but currently not implemented in parquetread
 ## @item RowGroups
 ## Numeric scalar or vector for the row groups to pull data from.
 ## @end table
@@ -54,7 +54,7 @@
 ## @var{retval} - struct/table containing the file data.
 ##
 ## @subsubheading Additional Notes
-## Row filtering and table output is implemented using rowfilter
+## Row filtering and table output are implemented using rowfilter
 ## and table from the datatypes package. It will be loaded if
 ## the package is available on load of the parquet package.
 ##

@@ -20,9 +20,9 @@
 ## Write data to a parquet file.
 ##
 ## @subsubheading Inputs
-## @var{filename} - filename to read
+## @var{filename} - filename to write
 ##
-## @var{data} - data to write to file (either a table or a struct)
+## @var{data} - data to write to file (either a table or a structure)
 ##
 ## @var{propertyname}, @var{propertyvalue} - property name/value pairs.
 ##

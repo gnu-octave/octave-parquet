@@ -33,7 +33,7 @@
 ## @item NumRowGroups
 ## Number of row groups in the file.
 ## @item RowGroupHeights
-## Number of rows in each rowgroup
+## Number of rows in each row group
 ## @item VariableNames
 ## string array of the variable names
 ## @item VariableTypes
