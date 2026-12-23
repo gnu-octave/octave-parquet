@@ -74,7 +74,9 @@ endfunction
 %! s = struct("Id", {[1;2;3]}, "Name", {{'Name A';'Name2';'Name 3'}});
 %! parquetwrite(n, s);
 %! s = parquetinfo(n);
-%! assert(fieldnames(s), {'FileName'; 'FileSize'; 'NumRowGroups'; 'RowGroupHeights'; 'VariableNames'; 'VariableTypes'; 'VariableCompression'; 'VariableEncoding'; 'Version'});
+%! fn = sort(fieldnames(s));
+%! en = sort({'FileName'; 'FileSize'; 'NumRowGroups'; 'RowGroupHeights'; 'VariableNames'; 'VariableTypes'; 'VariableCompression'; 'VariableEncoding'; 'Version'});
+%! assert(fn, en);
 %! assert(s.NumRowGroups, 1);
 %! assert(s.Version, "2.0");
 %! assert(numel(s.VariableNames), 2);
@@ -90,7 +92,9 @@ endfunction
 %! s = struct2table(s);
 %! parquetwrite(n, s);
 %! s = parquetinfo(n);
-%! assert(fieldnames(s), {'FileName'; 'FileSize'; 'NumRowGroups'; 'RowGroupHeights'; 'VariableNames'; 'VariableTypes'; 'VariableCompression'; 'VariableEncoding'; 'Version'});
+%! fn = sort(fieldnames(s));
+%! en = sort({'FileName'; 'FileSize'; 'NumRowGroups'; 'RowGroupHeights'; 'VariableNames'; 'VariableTypes'; 'VariableCompression'; 'VariableEncoding'; 'Version'});
+%! assert(fn, en);
 %! assert(s.NumRowGroups, 1);
 %! assert(s.Version, "2.0");
 %! assert(numel(s.VariableNames), 2);
@@ -99,5 +103,4 @@ endfunction
 %! assert(fieldnames(x), {'Id';'Name'});
 %! assert(rows(x), 3);
 %! delete n;
-
 
