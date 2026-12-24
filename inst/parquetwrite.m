@@ -35,6 +35,33 @@
 ## @subsubheading Outputs
 ## N/A
 ##
+## @subsubheading Examples
+## Write a structure to a file
+## @example
+## @code {
+##   data = struct("Id", @{[1,2,3]@}, "Name", @{@{'Name A','Name2','Name 3'@}@});
+##   parquetwrite("test.parquet", data);
+## }
+## @end example
+##
+## Write a table to a file
+## @example
+## @code {
+##  Id = @{1;2;3@};
+##  Name = @{'Name A';'Name2';'Name 3'@};
+##  data = table(Id, Name);
+##  parquetwrite("test.parquet", data);
+## }
+## @end example
+##
+## Write a structure to a version 1 file
+## @example
+## @code {
+##   data = struct("Id", @{[1,2,3]@}, "Name", @{@{'Name A','Name2','Name 3'@}@});
+##   parquetwrite("test.parquet", data, "version", "1.0");
+## }
+## @end example
+##
 ## @seealso{parquetread, parquetinfo}
 ## @end deftypefn
 
