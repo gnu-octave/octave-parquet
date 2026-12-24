@@ -223,8 +223,8 @@ Private function\n \
     }
   catch (const std::exception& e)
     {
-        std::cerr << "Error: " << e.what() << '\n';
-        //return 1;
+      std::string err = std::string("Failed to read file: ") + std::string(e.what());
+      error(err.c_str());
     }
   return ret;
 }

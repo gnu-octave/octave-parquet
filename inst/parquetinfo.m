@@ -96,9 +96,13 @@ function retval = parquetinfo (filename)
   if nargin < 1 || !ischar(filename)
     error ("Expected input of filename");
   endif
-  # is file a url ?
   retval = parquet.ParquetInfo(__parquetinfo__ (filename));
 endfunction
+
+%!error <Expected input of filename> parquetinfo();
+%!error <Expected input of filename> parquetinfo(1);
+# expects that tempname doesnt somehow exist
+%!error <Failed to open local file> parquetinfo(tempname);
 
 %!test
 %! n = file_in_loadpath("data/outages.parquet");
