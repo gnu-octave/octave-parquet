@@ -46,6 +46,49 @@
 ## String of parquet file version (1.0 or 2.0)
 ## @end table
 ##
+##
+## @subsubheading Examples:
+## @example
+## # Read the mertadata of a parquet file
+## @code {
+## info = parquetinfo('somefile.parquet');
+## }
+## @kbd {
+## info =
+##   parquet.ParquetInfo with properties:
+## 
+##     FileName = somefile.parquet
+##     FileSize = 542
+##     NumRowGroups = 1
+##     RowGroupHeights = 3
+##     VariableNames =
+##     @{
+##       [1,1] = Id
+##       [2,1] = Name
+##     @}
+## 
+##     VariableTypes =
+##     @{
+##       [1,1] = double
+##       [2,1] = string
+##     @}
+## 
+##     VariableCompression =
+##     @{
+##       [1,1] = uncompressed
+##       [2,1] = uncompressed
+##     @}
+## 
+##     VariableEncoding =
+##     @{
+##       [1,1] = dictionary
+##       [2,1] = dictionary
+##     @}
+## 
+##     Version = 2.0
+## }
+## @end example
+##
 ## @seealso{parquetread}
 ## @end deftypefn
 
