@@ -58,6 +58,32 @@
 ## and table from the datatypes package. It will be loaded if
 ## the package is available on load of the parquet package.
 ##
+## @subsubheading Examples
+## Read data from a file
+## @example
+## @code {
+## data = parquetread("somefile.parquet")
+## }
+## @end example
+##
+## Read specific columns of data from a file that has columns for Id, Name and others.
+## @example
+## @code {
+## data = parquetread("somefile.parquet", "SelectedVariableNames", @{'Id", 'Name'@})
+## }
+## @end example
+##
+## Read specific data from a file using a Rowfilter
+## @example
+## @code {
+## # read info from file and create a row filter
+## info = parquetinfo("somefile.parquet");
+## rf = rowfilter(info);
+## # read data from file where Id > 10
+## data = parquetread("somefile.parquet", "RowFilter", rf.Id > 10)
+## }
+## @end example
+##
 ## @seealso{parquetinfo}
 ## @end deftypefn
 

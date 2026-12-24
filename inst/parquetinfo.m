@@ -48,8 +48,8 @@
 ##
 ##
 ## @subsubheading Examples:
+## Read the metadata of a parquet file
 ## @example
-## # Read the mertadata of a parquet file
 ## @code {
 ## info = parquetinfo('somefile.parquet');
 ## }
