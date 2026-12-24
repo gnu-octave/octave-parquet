@@ -132,6 +132,7 @@ Private function\n \
   std::vector<std::string> columnnames;
   std::vector<int> row_groups;
   std::string outputtype = "auto";
+  std::string version = "2.0";
 
   if (args.length () < 1 || !args(0).is_string())
     {
@@ -143,6 +144,28 @@ Private function\n \
     {
       error ("__parquetwrite__: expected input data as struct");
       return ret;
+    }
+
+  if (args.length () > 2)
+    {
+      // go through the properties
+      for (int i=2;i<args.length();i+=2)
+        {
+          // first pair should be a property name
+          if (! args (i).is_string ())
+            {
+              error ("Expected property name string");
+              return octave_value ();
+            }
+
+          std::string name = args (i).string_value ();
+          octave_value val = args (i+1);
+
+          if (name == "Version")
+            {
+              version = val.string_value();
+            }
+        }
     }
 
   std::string filename = args(0).string_value();
@@ -192,12 +215,24 @@ Private function\n \
         error("%s", status.ToString().c_str());
 #endif
 
+      int64_t chunk_size = table->num_rows ();
+
+      auto props = parquet::WriterProperties::Builder ()
+        .version (version == "1.0"
+          ? parquet::ParquetVersion::PARQUET_1_0
+          : parquet::ParquetVersion::PARQUET_2_6)
+        ->build ();
+
+      auto arrow_props = parquet::ArrowWriterProperties::Builder ()
+        .build ();
+
       // Write Parquet file
       status = parquet::arrow::WriteTable(
         *table,
         arrow::default_memory_pool(),
         outfile,
-        1000
+        chunk_size,
+	props, arrow_props
       );
 
       if (!status.ok())

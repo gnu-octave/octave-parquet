@@ -47,14 +47,16 @@ function retval = parquetwrite (filename, data, varargin)
     data = table2struct(data, 'ToScalar', true);
   elseif iscell(data)
     data = cell2struct(data);
+  elseif !isstruct(data)
+    error ("Expected input of table or struct data");
   endif
  
   if nargin > 2
     if mod (numel(varargin), 2) != 0
-      error ("expected property name, value pairs");
+      error ("Expected property name, value pairs");
     endif
-    if !iscellstr (varargin (1:2:nargin-1))
-      error ("expected property names to be strings");
+    if !iscellstr (varargin (1:2:numel(varargin)-1))
+      error ("Expected property names to be strings");
     endif
 
     for idx=1:2:numel(varargin)-1
@@ -62,12 +64,29 @@ function retval = parquetwrite (filename, data, varargin)
       v = varargin{idx+1};
 
       # TODO:
+      # VariableCompression string, or cellarray of same size of variables
+      # VariableEncoding
+      # VariableNames
+      # RowGroupHeights
+      # Version
+      if strcmp(n, "Version")
+        if ! (ischar(v) && any(strcmp (v, {"1.0", "2.0"})))
+          error ("Expected Version input as either '1.0' or '2.0'")
+        endif
+      endif
 
     endfor
   endif
-
-   __parquetwrite__ (filename, data, varargin{:});
+  __parquetwrite__ (filename, data, varargin{:});
 endfunction
+
+%!error <Expected input of filename> parquetwrite() 
+%!error <Expected input of table or struct data> parquetwrite("test") 
+%!error <Expected input of table or struct data> parquetwrite("test", "")
+%!error <Expected input of filename> parquetwrite(1, struct("A", {{1}}, "B", {{"Test"}}))
+%!error <Expected property name, value pairs> parquetwrite("test", struct("A", {{1}}, "B", {{"Test"}}), "Property")
+%!error <Expected property names to be strings> parquetwrite("test", struct("A", {{1}}, "B", {{"Test"}}), 1, "1.0")
+%!error <Expected Version input as either '1.0' or '2.0'> parquetwrite("test", struct("A", {{1}}, "B", {{"Test"}}), "Version", "3.0")
 
 %!test
 %! n = tempname();
@@ -84,6 +103,27 @@ endfunction
 %! assert(isstruct(x));
 %! assert(fieldnames(x), {'Id';'Name'});
 %! assert(rows(x), 3);
+%! delete n;
+
+%!test
+%! n = tempname();
+%! s = struct("Id", {[1;2;3]}, "Name", {{'Name A';'Name2';'Name 3'}});
+%! parquetwrite(n, s, "Version", "1.0");
+%! s = parquetinfo(n);
+%! fn = sort(fieldnames(s));
+%! en = sort({'FileName'; 'FileSize'; 'NumRowGroups'; 'RowGroupHeights'; 'VariableNames'; 'VariableTypes'; 'VariableCompression'; 'VariableEncoding'; 'Version'});
+%! assert(fn, en);
+%! assert(s.NumRowGroups, 1);
+%! assert(s.Version, "1.0");
+%!
+%! s = struct("Id", {[1;2;3]}, "Name", {{'Name A';'Name2';'Name 3'}});
+%! parquetwrite(n, s, "Version", "2.0");
+%! s = parquetinfo(n);
+%! fn = sort(fieldnames(s));
+%! en = sort({'FileName'; 'FileSize'; 'NumRowGroups'; 'RowGroupHeights'; 'VariableNames'; 'VariableTypes'; 'VariableCompression'; 'VariableEncoding'; 'Version'});
+%! assert(fn, en);
+%! assert(s.NumRowGroups, 1);
+%! assert(s.Version, "2.0");
 %! delete n;
 
 %!testif ; exist("struct2table") <Needs datatypes package>

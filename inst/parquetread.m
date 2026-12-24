@@ -74,7 +74,7 @@ function retval = parquetread (filename, varargin)
     if mod (numel(varargin), 2) != 0
       error ("expected property name, value pairs");
     endif
-    if !iscellstr (varargin (1:2:nargin-1))
+    if !iscellstr (varargin (1:2:numel(nargin)-1))
       error ("expected property names to be strings");
     endif
 
