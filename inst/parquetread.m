@@ -72,10 +72,10 @@ function retval = parquetread (filename, varargin)
  
   if nargin > 1
     if mod (numel(varargin), 2) != 0
-      error ("expected property name, value pairs");
+      error ("Expected property name, value pairs");
     endif
-    if !iscellstr (varargin (1:2:numel(nargin)-1))
-      error ("expected property names to be strings");
+    if !iscellstr (varargin (1:2:numel(varargin)))
+      error ("Expected property names to be strings");
     endif
 
     for idx=1:2:numel(varargin)-1
@@ -85,13 +85,13 @@ function retval = parquetread (filename, varargin)
       # mostly just checking these are here
       if strcmp(n, "OutputType")
         if !ischar(v)
-          error ("expected OutputType as 'auto', 'struct', 'table' or 'timetable'");
+          error ("Expected OutputType as 'auto', 'struct', 'table' or 'timetable'");
         endif
         # TODO: allowed types
         outputtype = v;
       elseif strcmp(n, "SelectedVariableNames")
         if !iscellstr(v) && !ischar(v)
-          error ("expected SelectedVariablieNames to be string or cellstr");
+          error ("Expected SelectedVariablieNames to be string or cellstr");
         endif
       elseif strcmp(n, "RowTimes")
         # currently ignoring
@@ -131,6 +131,12 @@ function retval = parquetread (filename, varargin)
     retval = struct2table(retval);
   endif
 endfunction
+
+%!error <Expected input of filename> parquetread() 
+%!error <Expected input of filename> parquetread(1)
+%!error <Expected property name, value pairs> parquetread("test", "Property")
+%!error <Expected property names to be strings> parquetread("test", 1, "1.0")
+%!error <Expected SelectedVariablieNames to be string or cellstr> parquetread("test", "SelectedVariableNames", [])
 
 %!test
 %! n = file_in_loadpath("data/outages.parquet");

@@ -55,7 +55,7 @@ function retval = parquetwrite (filename, data, varargin)
     if mod (numel(varargin), 2) != 0
       error ("Expected property name, value pairs");
     endif
-    if !iscellstr (varargin (1:2:numel(varargin)-1))
+    if !iscellstr (varargin (1:2:numel(varargin)))
       error ("Expected property names to be strings");
     endif
 
