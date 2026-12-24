@@ -26,7 +26,11 @@
 ##
 ## @var{propertyname}, @var{propertyvalue} - property name/value pairs.
 ##
-## Currently the input properties are ignored.
+## Currently the most properties are ignored, with the exceptions of:
+## @table @asis
+## @item Version
+## Set the version using either "1.0" or "2.0"
+## @end table
 ##
 ## @subsubheading Outputs
 ## N/A
