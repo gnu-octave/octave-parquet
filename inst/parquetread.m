@@ -132,11 +132,13 @@ function retval = parquetread (filename, varargin)
   endif
 endfunction
 
-%!error <Expected input of filename> parquetread() 
-%!error <Expected input of filename> parquetread(1)
-%!error <Expected property name, value pairs> parquetread("test", "Property")
-%!error <Expected property names to be strings> parquetread("test", 1, "1.0")
-%!error <Expected SelectedVariablieNames to be string or cellstr> parquetread("test", "SelectedVariableNames", [])
+%!error <Expected input of filename> parquetread();
+%!error <Expected input of filename> parquetread(1);
+%!error <Expected property name, value pairs> parquetread("test", "Property");
+%!error <Expected property names to be strings> parquetread("test", 1, "1.0");
+%!error <Expected SelectedVariablieNames to be string or cellstr> parquetread("test", "SelectedVariableNames", []);
+# Expected tempname isnt an actual valid file
+%!error <Error reading file> parquetread(tempname);
 
 %!test
 %! n = file_in_loadpath("data/outages.parquet");
