@@ -30,6 +30,9 @@
 ## @table @asis
 ## @item Version
 ## Set the version using either "1.0" or "2.0"
+## @item RowGroupHeights
+## Scalar or vector for height of each row group. The sum of the row groups must match the
+## number of rows in the data. 
 ## @end table
 ##
 ## @subsubheading Outputs
@@ -104,6 +107,10 @@ function retval = parquetwrite (filename, data, varargin)
         if ! (ischar(v) && any(strcmp (v, {"1.0", "2.0"})))
           error ("Expected Version input as either '1.0' or '2.0'")
         endif
+      elseif strcmp(n, "RowGroupHeights")
+        if ! (isnumeric(v) && (isscalar(v) || isvector(v)) && all(v >= 0))
+          error ("Expected RowGroupHeights as positive scalar or vector")
+        endif
       endif
 
     endfor
@@ -134,7 +141,7 @@ endfunction
 %! assert(isstruct(x));
 %! assert(fieldnames(x), {'Id';'Name'});
 %! assert(rows(x), 3);
-%! delete n;
+%! delete(n);
 
 %!test
 %! n = tempname();
@@ -155,7 +162,7 @@ endfunction
 %! assert(fn, en);
 %! assert(s.NumRowGroups, 1);
 %! assert(s.Version, "2.0");
-%! delete n;
+%! delete(n);
 
 %!testif ; exist("struct2table") <Needs datatypes package>
 %! n = tempname();
@@ -173,5 +180,25 @@ endfunction
 %! assert(isstruct(x));
 %! assert(fieldnames(x), {'Id';'Name'});
 %! assert(rows(x), 3);
-%! delete n;
+%! delete(n);
+
+%!test
+%! n = tempname();
+%! s = struct("Id", {[1;2;3;4;5;6;7;8;9;10]}, "Name", {{'Name1';'Name2';'Name3';'Name4';'Name5';'Name6';'Name7';'Name8';'Name9';'Name10'}});
+%! parquetwrite(n, s);
+%! info = parquetinfo(n);
+%! assert(info.NumRowGroups, 1);
+%! assert(info.RowGroupHeights, 10);
+%!
+%! parquetwrite(n, s, "RowGroupHeights", 10);
+%! info = parquetinfo(n);
+%! assert(info.NumRowGroups, 1);
+%! assert(info.RowGroupHeights, 10);
+%!
+%! parquetwrite(n, s, "RowGroupHeights", [5 2 0 1 2]);
+%! info = parquetinfo(n);
+%! assert(info.NumRowGroups, 5);
+%! assert(info.RowGroupHeights, [5; 2; 0; 1; 2]);
+%!
+%! delete(n);
 

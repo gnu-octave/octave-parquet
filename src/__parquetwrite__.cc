@@ -52,27 +52,7 @@ column_to_parquet(octave_value v)
 {
   std::unique_ptr<arrow::ArrayBuilder> builder;
   auto pool = arrow::default_memory_pool();
-
-#if 0
-  std::cout << "[" << v.numel() << "] '" << v.type_name() << "' " << v.class_name() << " ";
-  if (v.is_matrix_type())
-	  std::cout << "(matrix)";
-  else if (v.iscellstr())
-	  std::cout << "(cellstr)";
-  else if (v.iscell())
-	  std::cout << "(cell)";
-
-  if (v.is_int32_type())
-	  std::cout << "[int32]";
-  if (v.is_uint32_type())
-	  std::cout << "[uint32]";
-  if (v.is_double_type())
-	  std::cout << "[double]";
-  if (v.is_single_type())
-	  std::cout << "[single]";
-
-  std::cout << '\n';
-#endif
+  std::vector<int64_t> rows;
 
   arrow::Status status;
   std::shared_ptr<arrow::Array> array;
@@ -130,7 +110,7 @@ Private function\n \
   octave_value ret;
   
   std::vector<std::string> columnnames;
-  std::vector<int> row_groups;
+  std::vector<int64_t> rows;
   std::string outputtype = "auto";
   std::string version = "2.0";
 
@@ -165,6 +145,19 @@ Private function\n \
             {
               version = val.string_value();
             }
+	  else if (name == "RowGroupHeights")
+            {
+              if (val.is_scalar_type())
+                {
+                  rows.push_back(val.int64_value());
+                }
+	      else
+                {
+                  NDArray data = val.array_value ();
+                  for (int i = 0; i < data.numel (); i++)
+                    rows.push_back(static_cast<int64_t>(data(i)));
+                }
+            }
         }
     }
 
@@ -195,6 +188,11 @@ Private function\n \
         columns
       );
 
+      if (rows.size() == 0)
+        {
+          rows.push_back(table->num_rows());
+        }
+
       // Open output file
       std::shared_ptr<arrow::io::OutputStream> outfile;
 #if ARROW_VERSION >= 1000000
@@ -215,7 +213,7 @@ Private function\n \
         error("%s", status.ToString().c_str());
 #endif
 
-      int64_t chunk_size = table->num_rows ();
+      //int64_t chunk_size = table->num_rows ();
 
       auto props = parquet::WriterProperties::Builder ()
         .version (version == "1.0"
@@ -226,17 +224,46 @@ Private function\n \
       auto arrow_props = parquet::ArrowWriterProperties::Builder ()
         .build ();
 
-      // Write Parquet file
-      status = parquet::arrow::WriteTable(
-        *table,
-        arrow::default_memory_pool(),
+      // Open Parquet writer
+      auto writer_result = parquet::arrow::FileWriter::Open (
+        *table->schema (),
+        arrow::default_memory_pool (),
         outfile,
-        chunk_size,
-	props, arrow_props
+        props,
+        arrow_props
       );
 
-      if (!status.ok())
-        error("%s", status.ToString().c_str());
+      if (!writer_result.ok ())
+        error ("%s", writer_result.status ().ToString ().c_str ());
+
+      auto writer = std::move (writer_result).ValueOrDie ();
+
+      // Write individual row groups
+      int64_t offset = 0;
+
+      for (const auto& chunk_size : rows)
+        {
+          if (chunk_size < 0 || offset + chunk_size > table->num_rows ())
+            error ("Invalid RowGroupHeights");
+
+          auto chunk = table->Slice (offset, chunk_size);
+
+          status = writer->WriteTable (*chunk, chunk_size);
+
+          if (!status.ok ())
+            error ("%s", status.ToString ().c_str ());
+
+          offset += chunk_size;
+        }
+
+      if (offset != table->num_rows ())
+        error ("RowGroupHeights does not match number of table rows");
+
+      // Close Parquet writer
+      status = writer->Close ();
+
+      if (!status.ok ())
+        error ("%s", status.ToString ().c_str ());
 
       // Close output file
       status = outfile->Close();
