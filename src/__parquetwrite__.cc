@@ -109,7 +109,7 @@ Private function\n \
 {
   octave_value ret;
   
-  std::vector<std::string> columnnames;
+  string_vector columnnames;
   std::vector<int64_t> rows;
   std::string outputtype = "auto";
   std::string version = "2.0";
@@ -145,6 +145,13 @@ Private function\n \
             {
               version = val.string_value();
             }
+	  else if (name == "VariableNames")
+            {
+              if (val.is_string())
+                columnnames.append(val.string_value());
+              else
+                columnnames = val.string_vector_value();
+            }
 	  else if (name == "RowGroupHeights")
             {
               if (val.is_scalar_type())
@@ -178,7 +185,10 @@ Private function\n \
 	  // if 1x1 cell - get value of it, else assuming the cell is the data
 	  std::shared_ptr<arrow::Array> data; 
 	  data = column_to_parquet(structval.contents(i)(0));
-	  status = schema_builder.AddField(arrow::field(fieldnames(i), data->type()));
+	  if (columnnames.numel() == 0)
+	    status = schema_builder.AddField(arrow::field(fieldnames(i), data->type()));
+	  else
+	    status = schema_builder.AddField(arrow::field(columnnames(i), data->type()));
 	  columns.push_back(data);
         }
 

@@ -111,8 +111,21 @@ function retval = parquetwrite (filename, data, varargin)
         if ! (isnumeric(v) && (isscalar(v) || isvector(v)) && all(v >= 0))
           error ("Expected RowGroupHeights as positive scalar or vector")
         endif
+      elseif strcmp(n, "VariableNames")
+        if ! ischar(v) && !iscellstr(v)
+          error ("Expected VariableNames as string or cellstr")
+        endif
+        c = fieldnames(data);
+        if ischar(v)
+          if numel(c) != 1
+            error ("Expected number of VariableNames values to match columns in data");
+          endif
+        else
+          if numel(c) != numel(v)
+            error ("Expected number of VariableNames values to match columns in data");
+          endif
+        endif
       endif
-
     endfor
   endif
   __parquetwrite__ (filename, data, varargin{:});
@@ -125,6 +138,8 @@ endfunction
 %!error <Expected property name, value pairs> parquetwrite("test", struct("A", {{1}}, "B", {{"Test"}}), "Property")
 %!error <Expected property names to be strings> parquetwrite("test", struct("A", {{1}}, "B", {{"Test"}}), 1, "1.0")
 %!error <Expected Version input as either '1.0' or '2.0'> parquetwrite("test", struct("A", {{1}}, "B", {{"Test"}}), "Version", "3.0")
+%!error <Expected VariableNames as string or cellstr> parquetwrite("test", struct("A", {{1}}, "B", {{"Test"}}), "VariableNames", 1)
+%!error <Expected number of VariableNames values to match columns in data> parquetwrite("test", struct("A", {{1}}, "B", {{"Test"}}), "VariableNames", {"A"})
 
 %!test
 %! n = tempname();
@@ -202,3 +217,11 @@ endfunction
 %!
 %! delete(n);
 
+%!test
+%! n = tempname();
+%! s = struct("Id", {[1;2;3]}, "Name", {{'Name A';'Name2';'Name 3'}});
+%! parquetwrite(n, s, "VariableNames", {'Id1' 'Name1'});
+%! x = parquetread(n, 'OutputType', 'struct');
+%! assert(isstruct(x));
+%! assert(fieldnames(x), {'Id1';'Name1'});
+%! delete(n);
