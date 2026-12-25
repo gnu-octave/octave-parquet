@@ -45,7 +45,9 @@
 ## @item RowFilter
 ## A rowfilter for constraints on the data extraction. 
 ## @item VariableNamingRule
-## Included for compatibility, but currently not implemented in parquetread
+## Rule for variable naming:@*
+##  "modify" — (default) Convert invalid variable names (as determined by the isvarname function) to valid column names.@*
+##  "preserve" — Preserve variable names that are not valid identifiers such as variable names that include spaces and non-ASCII characters.
 ## @item RowGroups
 ## Numeric scalar or vector for the row groups to pull data from.
 ## @end table
@@ -95,6 +97,7 @@ function retval = parquetread (filename, varargin)
 
   outputtype = "auto";
   readargs = {};
+  namerule = "modify";
  
   if nargin > 1
     if mod (numel(varargin), 2) != 0
@@ -133,7 +136,10 @@ function retval = parquetread (filename, varargin)
         endif
         v = expressionTree(v);
       elseif strcmp(n, "VariableNamingRule")
-        # currently ignoring
+        if ! (ischar(v) && any(strcmp (v, {"modify", "preserve"})))
+          error ("Expected VariableNamingRule to be a string 'modify' or 'preserve'");
+        endif
+        namerule = v;
       elseif strcmp(n, "RowGroups")
         if !isnumeric(v)
           error ("Expected RowGroups as number scalar or vector.");
@@ -149,6 +155,11 @@ function retval = parquetread (filename, varargin)
 
   retval = __parquetread__ (filename, readargs{:});
 
+  if strcmp(namerule, "modify")
+    # fix names
+    retval = fix_struct_names(retval);
+  endif
+
   if strcmp(outputtype, "auto")
     if exist ("struct2table") != 0
       retval = struct2table(retval);
@@ -158,11 +169,39 @@ function retval = parquetread (filename, varargin)
   endif
 endfunction
 
+function s = fix_struct_names(s)
+  # fix struct names to be valid isvarname values
+  fields = fieldnames (s);
+  new_fields = fields;
+
+  for i = 1:numel (fields)
+    old_name = fields{i};
+
+    if (! isvarname (old_name))
+      new_name = matlab.lang.makeValidName (old_name);
+
+      base_name = new_name;
+      n = 1;
+
+      while (any (strcmp (new_fields, new_name)))
+        new_name = sprintf ("%s_%d", base_name, n);
+        n++;
+      endwhile
+
+      s.(new_name) = s.(old_name);
+      s = rmfield (s, old_name);
+
+      new_fields{i} = new_name;
+    endif
+  endfor
+endfunction
+
 %!error <Expected input of filename> parquetread();
 %!error <Expected input of filename> parquetread(1);
 %!error <Expected property name, value pairs> parquetread("test", "Property");
 %!error <Expected property names to be strings> parquetread("test", 1, "1.0");
 %!error <Expected SelectedVariablieNames to be string or cellstr> parquetread("test", "SelectedVariableNames", []);
+%!error <Expected VariableNamingRule to be a string> parquetread("test", "VariableNamingRule", "x");
 # Expected tempname isnt an actual valid file
 %!error <Error reading file> parquetread(tempname);
 
