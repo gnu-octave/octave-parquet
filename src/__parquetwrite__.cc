@@ -130,6 +130,7 @@ Private function\n \
   
   string_vector columnnames;
   string_vector columncompression;
+  string_vector columnencoding;
   std::vector<int64_t> rows;
   std::string outputtype = "auto";
   std::string version = "2.0";
@@ -165,21 +166,27 @@ Private function\n \
             {
               version = val.string_value();
             }
-	  else if (name == "VariableNames")
+          else if (name == "VariableNames")
             {
               if (val.is_string())
                 columnnames.append(val.string_value());
               else
                 columnnames = val.string_vector_value();
             }
-	  else if (name == "VariableCompression")
+          else if (name == "VariableCompression")
             {
               if (val.is_string())
                 columncompression.append(val.string_value());
               else
                 columncompression = val.string_vector_value();
             }
-
+          else if (name == "VariableEncoding")
+            {
+              if (val.is_string())
+                columnencoding.append(val.string_value());
+              else
+                columnencoding = val.string_vector_value();
+            }
 	  else if (name == "RowGroupHeights")
             {
               if (val.is_scalar_type())
@@ -208,6 +215,14 @@ Private function\n \
         columnnames.append(fieldnames(i));
       }
     }
+
+  if (columnencoding.numel() == 0)
+    {
+      columnencoding.append(std::string("auto"));
+    }
+
+  if (columncompression.numel() == 0)
+    columncompression.append(std::string("snappy"));
 
   try
     {
@@ -268,12 +283,21 @@ Private function\n \
         {
           props_builder.compression(string_to_compression(columncompression(0)));
         }
-      else if(columncompression.numel() > 1)
+      else
         {
           for (octave_idx_type i=0;i<structval.nfields();i++)
             {
               props_builder.compression (columnnames(i), string_to_compression(columncompression(i)));
             }
+        }
+
+      for (octave_idx_type i=0;i<structval.nfields();i++)
+        {
+          std::string encoding = columnencoding.numel() == 1 ? columnencoding(0) : columnencoding(i);
+          if (encoding == "auto" || encoding == "dictionary")
+            props_builder.enable_dictionary (columnnames(i));
+	  else if (encoding == "plain")
+            props_builder.disable_dictionary (columnnames(i));
         }
 
       auto props = props_builder.build();;

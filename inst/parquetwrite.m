@@ -38,9 +38,14 @@
 ## it must have the same number of values as the columns in the data.
 ## @item VariableCompression
 ## String or string array of compression to use. If it is a string, it will be applied to all columns.
-## If it is an array of syrings, there must be a compression string specified for each column.@*
+## If it is an array of strings, there must be a compression string specified for each column.@*
 ## Known compression types are:
-## 'snappy', 'brotli', 'zstd', 'gzip' and 'uncompressed'
+## 'snappy' (default), 'brotli', 'zstd', 'gzip' and 'uncompressed'
+## @item VariableEncoding
+## String or string array of encoding to use. If it is a string, it will be applied to all columns.
+## If it is an array of strings, there must be an encoding string specified for each column.@*
+## Known encoding types are:
+## 'auto' (default), 'dictionary' and 'plain'
 ## @end table
 ##
 ## @subsubheading Outputs
@@ -105,9 +110,6 @@ function retval = parquetwrite (filename, data, varargin)
       n = varargin{idx};
       v = varargin{idx+1};
 
-      # TODO:
-      # VariableCompression string, or cellarray of same size of variables
-      # VariableEncoding
       if strcmp(n, "Version")
         if ! (ischar(v) && any(strcmp (v, {"1.0", "2.0"})))
           error ("Expected Version input as either '1.0' or '2.0'")
@@ -115,6 +117,25 @@ function retval = parquetwrite (filename, data, varargin)
       elseif strcmp(n, "RowGroupHeights")
         if ! (isnumeric(v) && (isscalar(v) || isvector(v)) && all(v >= 0))
           error ("Expected RowGroupHeights as positive scalar or vector")
+        endif
+      elseif strcmp(n, "VariableEncoding")
+        if ! ischar(v) && !iscellstr(v)
+          error ("Expected VariableEncoding as string or cellstr")
+        endif
+        known_encoding = {'auto', 'dictionary', 'plain'};
+        c = fieldnames(data);
+        if ischar(v)
+          # one encoding - used for all
+          if ! strcmp (v, known_encoding)
+            error ("Expected VariableEncoding values to be 'auto', 'dictionary' or 'plain'");
+          endif
+        else
+          if numel(c) != numel(v)
+            error ("Expected number of VariableEncoding values to match columns in data");
+          endif
+          if ! (all(cellfun(@(s) any(strcmp(s, known_encoding)), v(:))))
+            error ("Expected VariableEncoding values to be 'auto', 'dictionary' or 'plain'");
+          endif
         endif
       elseif strcmp(n, "VariableCompression")
         if ! ischar(v) && !iscellstr(v)
@@ -256,13 +277,43 @@ endfunction
 %!test
 %! n = tempname();
 %! s = struct("Id", {[1;2;3]}, "Name", {{'Name A';'Name2';'Name 3'}});
+%! # Default
+%! parquetwrite(n, s);
+%! x = parquetinfo(n);
+%! assert(x.VariableCompression{1}, "snappy");
+%! assert(x.VariableCompression{2}, "snappy");
+%!
 %! parquetwrite(n, s, 'VariableCompression', "uncompressed");
-%! x = parquetinfo(n)
+%! x = parquetinfo(n);
 %! assert(x.VariableCompression{1}, "uncompressed");
 %! assert(x.VariableCompression{2}, "uncompressed");
 %!
 %! parquetwrite(n, s, 'VariableCompression', {"uncompressed", "snappy"});
-%! x = parquetinfo(n)
+%! x = parquetinfo(n);
 %! assert(x.VariableCompression{1}, "uncompressed");
 %! assert(x.VariableCompression{2}, "snappy");
+%! delete(n);
+
+%!test
+%! n = tempname();
+%! s = struct("Id", {[1;2;3]}, "Name", {{'Name A';'Name2';'Name 3'}});
+%! # Default
+%! parquetwrite(n, s, 'VariableEncoding', "auto");
+%! x = parquetinfo(n);
+%! assert(x.VariableEncoding{1}, "dictionary");
+%!
+%! parquetwrite(n, s, 'VariableEncoding', "auto");
+%! x = parquetinfo(n);
+%! assert(x.VariableEncoding{1}, "dictionary");
+%! assert(x.VariableEncoding{2}, "dictionary");
+%!
+%! parquetwrite(n, s, 'VariableEncoding', "plain");
+%! x = parquetinfo(n);
+%! assert(x.VariableEncoding{1}, "plain");
+%! assert(x.VariableEncoding{2}, "plain");
+%!
+%! parquetwrite(n, s, 'VariableEncoding', {"dictionary", "plain"});
+%! x = parquetinfo(n);
+%! assert(x.VariableEncoding{1}, "dictionary");
+%! assert(x.VariableEncoding{2}, "plain");
 %! delete(n);
