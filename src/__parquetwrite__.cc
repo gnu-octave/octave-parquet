@@ -47,6 +47,25 @@
 
 #include <arrow/util/compression.h>
 
+arrow::Compression::type string_to_compression(std::string &s)
+{
+  std::transform (s.begin (), s.end (), s.begin (), ::tolower);
+
+  arrow::Result<arrow::Compression::type> result =
+    arrow::util::Codec::GetCompressionType (s);
+
+  if (! result.ok ())
+    {
+      std::string err = "Invalid compression type '" + s + "'";
+      throw std::runtime_error(err);
+    }
+
+  parquet::Compression::type comp =
+    static_cast<parquet::Compression::type> (*result);
+
+  return comp;
+}
+
 std::shared_ptr<arrow::Array>
 column_to_parquet(octave_value v)
 {
@@ -110,6 +129,7 @@ Private function\n \
   octave_value ret;
   
   string_vector columnnames;
+  string_vector columncompression;
   std::vector<int64_t> rows;
   std::string outputtype = "auto";
   std::string version = "2.0";
@@ -152,6 +172,14 @@ Private function\n \
               else
                 columnnames = val.string_vector_value();
             }
+	  else if (name == "VariableCompression")
+            {
+              if (val.is_string())
+                columncompression.append(val.string_value());
+              else
+                columncompression = val.string_vector_value();
+            }
+
 	  else if (name == "RowGroupHeights")
             {
               if (val.is_scalar_type())
@@ -173,6 +201,14 @@ Private function\n \
   octave_map structval = args(1).map_value();
   string_vector fieldnames = structval.fieldnames();
 
+  if (columnnames.numel() == 0)
+    {
+      for (octave_idx_type i=0;i<structval.nfields();i++)
+      {
+        columnnames.append(fieldnames(i));
+      }
+    }
+
   try
     {
       arrow::Status status;
@@ -185,10 +221,7 @@ Private function\n \
 	  // if 1x1 cell - get value of it, else assuming the cell is the data
 	  std::shared_ptr<arrow::Array> data; 
 	  data = column_to_parquet(structval.contents(i)(0));
-	  if (columnnames.numel() == 0)
-	    status = schema_builder.AddField(arrow::field(fieldnames(i), data->type()));
-	  else
-	    status = schema_builder.AddField(arrow::field(columnnames(i), data->type()));
+	  status = schema_builder.AddField(arrow::field(columnnames(i), data->type()));
 	  columns.push_back(data);
         }
 
@@ -225,11 +258,25 @@ Private function\n \
 
       //int64_t chunk_size = table->num_rows ();
 
-      auto props = parquet::WriterProperties::Builder ()
-        .version (version == "1.0"
-          ? parquet::ParquetVersion::PARQUET_1_0
-          : parquet::ParquetVersion::PARQUET_2_6)
-        ->build ();
+      parquet::WriterProperties::Builder props_builder;
+
+      props_builder.version (version == "1.0"
+        ? parquet::ParquetVersion::PARQUET_1_0
+        : parquet::ParquetVersion::PARQUET_2_6);
+
+      if (columncompression.numel() == 1)
+        {
+          props_builder.compression(string_to_compression(columncompression(0)));
+        }
+      else if(columncompression.numel() > 1)
+        {
+          for (octave_idx_type i=0;i<structval.nfields();i++)
+            {
+              props_builder.compression (columnnames(i), string_to_compression(columncompression(i)));
+            }
+        }
+
+      auto props = props_builder.build();;
 
       auto arrow_props = parquet::ArrowWriterProperties::Builder ()
         .build ();

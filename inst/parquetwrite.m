@@ -33,6 +33,14 @@
 ## @item RowGroupHeights
 ## Scalar or vector for height of each row group. The sum of the row groups must match the
 ## number of rows in the data. 
+## @item VariableNames
+## String array of variable names to use instead of the table/struct column names. If specified,
+## it must have the same number of values as the columns in the data.
+## @item VariableCompression
+## String or string array of compression to use. If it is a string, it will be applied to all columns.
+## If it is an array of syrings, there must be a compression string specified for each column.@*
+## Known compression types are:
+## 'snappy', 'brotli', 'zstd', 'gzip' and 'uncompressed'
 ## @end table
 ##
 ## @subsubheading Outputs
@@ -100,9 +108,6 @@ function retval = parquetwrite (filename, data, varargin)
       # TODO:
       # VariableCompression string, or cellarray of same size of variables
       # VariableEncoding
-      # VariableNames
-      # RowGroupHeights
-      # Version
       if strcmp(n, "Version")
         if ! (ischar(v) && any(strcmp (v, {"1.0", "2.0"})))
           error ("Expected Version input as either '1.0' or '2.0'")
@@ -110,6 +115,25 @@ function retval = parquetwrite (filename, data, varargin)
       elseif strcmp(n, "RowGroupHeights")
         if ! (isnumeric(v) && (isscalar(v) || isvector(v)) && all(v >= 0))
           error ("Expected RowGroupHeights as positive scalar or vector")
+        endif
+      elseif strcmp(n, "VariableCompression")
+        if ! ischar(v) && !iscellstr(v)
+          error ("Expected VariableCompression as string or cellstr")
+        endif
+        known_compression = {'snappy' 'brotli' 'zstd' 'gzip' 'uncompressed'};
+        c = fieldnames(data);
+        if ischar(v)
+          # one compression - used for all
+          if ! strcmp (v, known_compression)
+            error ("Expected VariableCompression values to be 'snappy', 'brotli', 'zstd', 'gzip' or 'uncompressed'");
+          endif
+        else
+          if numel(c) != numel(v)
+            error ("Expected number of VariableCompression values to match columns in data");
+          endif
+          if ! (all(cellfun(@(s) any(strcmp(s, known_compression)), v(:))))
+            error ("Expected VariableCompression values to be 'snappy', 'brotli', 'zstd', 'gzip' or 'uncompressed'");
+          endif
         endif
       elseif strcmp(n, "VariableNames")
         if ! ischar(v) && !iscellstr(v)
@@ -140,6 +164,9 @@ endfunction
 %!error <Expected Version input as either '1.0' or '2.0'> parquetwrite("test", struct("A", {{1}}, "B", {{"Test"}}), "Version", "3.0")
 %!error <Expected VariableNames as string or cellstr> parquetwrite("test", struct("A", {{1}}, "B", {{"Test"}}), "VariableNames", 1)
 %!error <Expected number of VariableNames values to match columns in data> parquetwrite("test", struct("A", {{1}}, "B", {{"Test"}}), "VariableNames", {"A"})
+%!error <Expected VariableCompression as string or cellstr> parquetwrite("test", struct("A", {{1}}, "B", {{"Test"}}), "VariableCompression", 1)
+%!error <Expected VariableCompression values to be 'snappy',> parquetwrite("test", struct("A", {{1}, "B", {{"Test"}}}), "VariableCompression", "unknown")
+%!error <Expected number of VariableCompression values to match columns in data> parquetwrite("test", struct("A", {{1}}, "B", {{"Test"}}), "VariableCompression", {"uncompressed"})
 
 %!test
 %! n = tempname();
@@ -224,4 +251,18 @@ endfunction
 %! x = parquetread(n, 'OutputType', 'struct');
 %! assert(isstruct(x));
 %! assert(fieldnames(x), {'Id1';'Name1'});
+%! delete(n);
+
+%!test
+%! n = tempname();
+%! s = struct("Id", {[1;2;3]}, "Name", {{'Name A';'Name2';'Name 3'}});
+%! parquetwrite(n, s, 'VariableCompression', "uncompressed");
+%! x = parquetinfo(n)
+%! assert(x.VariableCompression{1}, "uncompressed");
+%! assert(x.VariableCompression{2}, "uncompressed");
+%!
+%! parquetwrite(n, s, 'VariableCompression', {"uncompressed", "snappy"});
+%! x = parquetinfo(n)
+%! assert(x.VariableCompression{1}, "uncompressed");
+%! assert(x.VariableCompression{2}, "snappy");
 %! delete(n);
