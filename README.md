@@ -35,7 +35,7 @@ and table functionality.
 
 The test suite can be run in octave using the command:
 
-   pkg test parquet
+    pkg test parquet
 
 # Documentation
 
