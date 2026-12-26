@@ -4,6 +4,12 @@ Octave Parquet
 Basic Octave Parquet file read/write functionality using the
 [Apache Parquet libraries](https://parquet.apache.org/)
 
+It provides the following functions:
+
+ * parquetread
+ * parquetwrite
+ * parquetinfo
+
 ## Requirements
 
 To compile the package, parquet-libs-devel needs to be installed.
