@@ -2,6 +2,7 @@
 # version 1.2 - update  single;line functon to remove '"' from strings
 # version 1.3 - add tracker
 # version 1.4 - Support subgroups 
+# version 1.5 - Use raw/endraw tags on the html inserted body
 function make_docs (name)
   printf("* Getting package info ...\n");
   pkginfo = pkg_describe(name);
@@ -244,7 +245,7 @@ function make_docs (name)
       endif
  
       fprintf(fd, "---\n");
-      fprintf (fd, "%s", text);
+      fprintf (fd, "{%% raw %%}%s{%% endraw %%}", text);
     unwind_protect_cleanup
       fclose(fd);
     end_unwind_protect
@@ -362,6 +363,7 @@ function make_docs (name)
       endwhile
  
       fprintf(fd, "---\n");
+      fprintf(fd, "{%% raw %%}\n");
       skip = true;
       fseek(nfd, 0);
 
@@ -378,6 +380,7 @@ function make_docs (name)
           fprintf(fd, "%s\n", s);
         endif
       endwhile
+      fprintf(fd, "{%% endraw %%}\n");
 
     unwind_protect_cleanup
       fclose(fd);
