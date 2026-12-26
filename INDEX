@@ -1,4 +1,4 @@
-octave-odbc >> Octave Parquet Toolkit
+octave-parquet >> Octave Parquet Toolkit
 File I/O
   parquetinfo
   parquetread
