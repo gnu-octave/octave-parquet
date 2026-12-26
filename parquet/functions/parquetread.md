@@ -2,7 +2,7 @@
 layout: "default"
 permalink: "/functions/11_parquetread/"
 pkg_name: "parquet"
-pkg_version: "0.0.2"
+pkg_version: "0.0.3"
 pkg_description: "Basic Octave implementation for parquet read/write"
 title: "Parquet Toolkit - parquetread"
 category: "File I/O"
@@ -25,7 +25,7 @@ navigation:
   name: "Manual"
   url: "/manual"
 ---
-<dl class="first-deftypefn def-block">
+{% raw %}<dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-parquetread"><span><code class="def-type"><var class="var">retval</var> =</code> <strong class="def-name">parquetread</strong> <code class="def-code-arguments">(<var class="var">filename</var>)</code></span></dt>
 <dt class="deftypefnx def-cmd-deftypefn def-line" id="index-parquetread-1"><span><code class="def-type"><var class="var">retval</var> =</code> <strong class="def-name">parquetread</strong> <code class="def-code-arguments">(<var class="var">filename</var>, <var class="var">propertyname</var>, <var class="var">propertyvalue</var> &hellip;)</code></span></dt>
 <dd><p>Retrieve data from a parquet file.
@@ -63,7 +63,9 @@ navigation:
 <dd><p>A rowfilter for constraints on the data extraction. 
  </p></dd>
 <dt>VariableNamingRule</dt>
-<dd><p>Included for compatibility, but currently not implemented in parquetread
+<dd><p>Rule for variable naming:<br>
+  &quot;modify&quot; — (default) Convert invalid variable names (as determined by the isvarname function) to valid column names.<br>
+  &quot;preserve&quot; — Preserve variable names that are not valid identifiers such as variable names that include spaces and non-ASCII characters.
  </p></dd>
 <dt>RowGroups</dt>
 <dd><p>Numeric scalar or vector for the row groups to pull data from.
@@ -78,6 +80,32 @@ navigation:
  and table from the datatypes package. It will be loaded if
  the package is available on load of the parquet package.
 </p>
+<h4 class="subsubheading" id="Examples"><span>Examples</span></h4>
+<p>Read data from a file
+ </p><div class="example">
+<pre class="example-preformatted"> <code class="code">
+ data = parquetread(&quot;somefile.parquet&quot;)
+ </code>
+ </pre></div>
+
+<p>Read specific columns of data from a file that has columns for Id, Name and others.
+ </p><div class="example">
+<pre class="example-preformatted"> <code class="code">
+ data = parquetread(&quot;somefile.parquet&quot;, &quot;SelectedVariableNames&quot;, {'Id&quot;, 'Name'})
+ </code>
+ </pre></div>
+
+<p>Read specific data from a file using a Rowfilter
+ </p><div class="example">
+<pre class="example-preformatted"> <code class="code">
+ # read info from file and create a row filter
+ info = parquetinfo(&quot;somefile.parquet&quot;);
+ rf = rowfilter(info);
+ # read data from file where Id &gt; 10
+ data = parquetread(&quot;somefile.parquet&quot;, &quot;RowFilter&quot;, rf.Id &gt; 10)
+ </code>
+ </pre></div>
+
 
 <p><strong class="strong">See also:</strong> parquetinfo.
- </p></dd></dl>
+ </p></dd></dl>{% endraw %}

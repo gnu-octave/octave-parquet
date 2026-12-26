@@ -3,7 +3,7 @@ layout: "default"
 permalink: "/manual/"
 title: "Parquet Toolkit - Manual"
 pkg_name: "parquet"
-version: "0.0.2"
+version: "0.0.3"
 description: "Basic Octave implementation for parquet read/write"
 navigation:
 - id: "overview"
@@ -27,6 +27,7 @@ navigation:
   name: "&nbsp;&nbsp; Function Reference"
   url: "/manual/#Function-Reference-1"
 ---
+{% raw %}
 <div class="top-level-extent" id="Top">
 <h1 class="top" id="Introduction">Introduction</h1>
 <p>The Octave Parquet toolkit is a set of Parquet I/O  routines for GNU Octave
@@ -82,7 +83,7 @@ to successfully install the toolkit.
 the octave-parquet website using the following command within <abbr class="acronym">GNU</abbr> Octave:
 </p>
 <div class="example">
-<pre class="example-preformatted">pkg install https://github.com/gnu-octave/octave-parquet/releases/download/v0.0.2/octave-parquet-0.0.2.tar.gz
+<pre class="example-preformatted">pkg install https://github.com/gnu-octave/octave-parquet/releases/download/v0.0.3/octave-parquet-0.0.3.tar.gz
 </pre></div>
 <p>On Octave 7.2 and later, the package can be installed using the following command within
 <abbr class="acronym">GNU</abbr> Octave:
@@ -100,7 +101,7 @@ the octave-parquet website using the following command within <abbr class="acron
 <abbr class="acronym">GNU</abbr> Octave, the package can be installed using the following command within <abbr class="acronym">GNU</abbr> Octave:
 </p>
 <div class="example">
-<pre class="example-preformatted">pkg install octave-parquet-0.0.2.tar.gz
+<pre class="example-preformatted">pkg install octave-parquet-0.0.3.tar.gz
 </pre></div>
 </div>
 <div class="section-level-extent" id="Loading">
@@ -245,6 +246,42 @@ data = parquetread(&quot;somefile.parquet&quot;)
 <dd><p>String of parquet file version (1.0 or 2.0)
 </p></dd>
 </dl>
+<h4 class="subsubheading" id="Examples_003a">Examples:</h4>
+<p>Read the metadata of a parquet file
+</p><div class="example">
+<pre class="example-preformatted"><code class="code">
+ info = parquetinfo('somefile.parquet');
+ </code>
+<kbd class="kbd">
+ info =
+   parquet.ParquetInfo with properties:
+     FileName = somefile.parquet
+     FileSize = 542
+     NumRowGroups = 1
+     RowGroupHeights = 3
+     VariableNames =
+     {
+       [1,1] = Id
+       [2,1] = Name
+     }
+     VariableTypes =
+     {
+       [1,1] = double
+       [2,1] = string
+     }
+     VariableCompression =
+     {
+       [1,1] = uncompressed
+       [2,1] = uncompressed
+     }
+     VariableEncoding =
+     {
+       [1,1] = dictionary
+       [2,1] = dictionary
+     }
+     Version = 2.0
+ </kbd>
+</pre></div>
 <p><strong class="strong">See also:</strong> parquetread.
 </p></dd></dl>
 </div>
@@ -289,7 +326,9 @@ data = parquetread(&quot;somefile.parquet&quot;)
 <dd><p>A rowfilter for constraints on the data extraction.
 </p></dd>
 <dt>VariableNamingRule</dt>
-<dd><p>Included for compatibility, but currently not implemented in parquetread
+<dd><p>Rule for variable naming:<br>
+  &quot;modify&quot; — (default) Convert invalid variable names (as determined by the isvarname function) to valid column names.<br>
+  &quot;preserve&quot; — Preserve variable names that are not valid identifiers such as variable names that include spaces and non-ASCII characters.
 </p></dd>
 <dt>RowGroups</dt>
 <dd><p>Numeric scalar or vector for the row groups to pull data from.
@@ -303,6 +342,29 @@ data = parquetread(&quot;somefile.parquet&quot;)
  and table from the datatypes package. It will be loaded if
  the package is available on load of the parquet package.
 </p>
+<h4 class="subsubheading" id="Examples">Examples</h4>
+<p>Read data from a file
+</p><div class="example">
+<pre class="example-preformatted"><code class="code">
+ data = parquetread(&quot;somefile.parquet&quot;)
+ </code>
+</pre></div>
+<p>Read specific columns of data from a file that has columns for Id, Name and others.
+</p><div class="example">
+<pre class="example-preformatted"><code class="code">
+ data = parquetread(&quot;somefile.parquet&quot;, &quot;SelectedVariableNames&quot;, {'Id&quot;, 'Name'})
+ </code>
+</pre></div>
+<p>Read specific data from a file using a Rowfilter
+</p><div class="example">
+<pre class="example-preformatted"><code class="code">
+ # read info from file and create a row filter
+ info = parquetinfo(&quot;somefile.parquet&quot;);
+ rf = rowfilter(info);
+ # read data from file where Id &gt; 10
+ data = parquetread(&quot;somefile.parquet&quot;, &quot;RowFilter&quot;, rf.Id &gt; 10)
+ </code>
+</pre></div>
 <p><strong class="strong">See also:</strong> parquetinfo.
 </p></dd></dl>
 </div>
@@ -321,11 +383,59 @@ data = parquetread(&quot;somefile.parquet&quot;)
 </p>
 <p><var class="var">propertyname</var>, <var class="var">propertyvalue</var> - property name/value pairs.
 </p>
-<p>Currently the input properties are ignored.
-</p>
+<p>Currently the most properties are ignored, with the exceptions of:
+</p><dl class="table">
+<dt>Version</dt>
+<dd><p>Set the version using either &quot;1.0&quot; or &quot;2.0&quot;
+</p></dd>
+<dt>RowGroupHeights</dt>
+<dd><p>Scalar or vector for height of each row group. The sum of the row groups must match the
+ number of rows in the data.
+</p></dd>
+<dt>VariableNames</dt>
+<dd><p>String array of variable names to use instead of the table/struct column names. If specified,
+ it must have the same number of values as the columns in the data.
+</p></dd>
+<dt>VariableCompression</dt>
+<dd><p>String or string array of compression to use. If it is a string, it will be applied to all columns.
+ If it is an array of strings, there must be a compression string specified for each column.<br>
+ Known compression types are:
+ &rsquo;snappy&rsquo; (default), &rsquo;brotli&rsquo;, &rsquo;zstd&rsquo;, &rsquo;gzip&rsquo; and &rsquo;uncompressed&rsquo;
+</p></dd>
+<dt>VariableEncoding</dt>
+<dd><p>String or string array of encoding to use. If it is a string, it will be applied to all columns.
+ If it is an array of strings, there must be an encoding string specified for each column.<br>
+ Known encoding types are:
+ &rsquo;auto&rsquo; (default), &rsquo;dictionary&rsquo; and &rsquo;plain&rsquo;
+</p></dd>
+</dl>
 <h4 class="subsubheading" id="Outputs-2">Outputs</h4>
 <p>N/A
 </p>
+<h4 class="subsubheading" id="Examples-1">Examples</h4>
+<p>Write a structure to a file
+</p><div class="example">
+<pre class="example-preformatted"><code class="code">
+   data = struct(&quot;Id&quot;, {[1,2,3]}, &quot;Name&quot;, {{'Name A','Name2','Name 3'}});
+   parquetwrite(&quot;test.parquet&quot;, data);
+ </code>
+</pre></div>
+<p>Write a table to a file
+</p><div class="example">
+<pre class="example-preformatted"><code class="code">
+  Id = {1;2;3};
+  Name = {'Name A';'Name2';'Name 3'};
+  data = table(Id, Name);
+  parquetwrite(&quot;test.parquet&quot;, data);
+ </code>
+</pre></div>
+<p>Write a structure to a version 1 file
+</p><div class="example">
+<pre class="example-preformatted"><code class="code">
+   data = struct(&quot;Id&quot;, {[1,2,3]}, &quot;Name&quot;, {{'Name A','Name2','Name 3'}});
+   parquetwrite(&quot;test.parquet&quot;, data, &quot;version&quot;, &quot;1.0&quot;);
+ </code>
+</pre></div>
 <p><strong class="strong">See also:</strong> parquetread, parquetinfo.
 </p></dd></dl>
 <hr>
@@ -1073,3 +1183,4 @@ first, please read <a class="url" href="http://www.gnu.org/philosophy/why-not-lg
  
 </div>
 </div>
+{% endraw %}

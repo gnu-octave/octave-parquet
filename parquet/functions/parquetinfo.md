@@ -2,7 +2,7 @@
 layout: "default"
 permalink: "/functions/11_parquetinfo/"
 pkg_name: "parquet"
-pkg_version: "0.0.2"
+pkg_version: "0.0.3"
 pkg_description: "Basic Octave implementation for parquet read/write"
 title: "Parquet Toolkit - parquetinfo"
 category: "File I/O"
@@ -25,7 +25,7 @@ navigation:
   name: "Manual"
   url: "/manual"
 ---
-<dl class="first-deftypefn def-block">
+{% raw %}<dl class="first-deftypefn def-block">
 <dt class="deftypefn def-line" id="index-parquetinfo"><span><code class="def-type"><var class="var">retval</var> =</code> <strong class="def-name">parquetinfo</strong> <code class="def-code-arguments">(<var class="var">filename</var>)</code></span></dt>
 <dd><p>Retrieve information about a parquet file.
 </p>
@@ -67,5 +67,48 @@ navigation:
 </dl>
 
 
+<h4 class="subsubheading" id="Examples_003a"><span>Examples:</span></h4>
+<p>Read the metadata of a parquet file
+ </p><div class="example">
+<pre class="example-preformatted"> <code class="code">
+ info = parquetinfo('somefile.parquet');
+ </code>
+ <kbd class="kbd">
+ info =
+   parquet.ParquetInfo with properties:
+ 
+     FileName = somefile.parquet
+     FileSize = 542
+     NumRowGroups = 1
+     RowGroupHeights = 3
+     VariableNames =
+     {
+       [1,1] = Id
+       [2,1] = Name
+     }
+ 
+     VariableTypes =
+     {
+       [1,1] = double
+       [2,1] = string
+     }
+ 
+     VariableCompression =
+     {
+       [1,1] = uncompressed
+       [2,1] = uncompressed
+     }
+ 
+     VariableEncoding =
+     {
+       [1,1] = dictionary
+       [2,1] = dictionary
+     }
+ 
+     Version = 2.0
+ </kbd>
+ </pre></div>
+
+
 <p><strong class="strong">See also:</strong> parquetread.
- </p></dd></dl>
+ </p></dd></dl>{% endraw %}

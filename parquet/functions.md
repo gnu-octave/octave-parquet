@@ -3,7 +3,7 @@ layout: "function_list"
 permalink: "/functions/"
 title: "Parquet Toolkit - Functions"
 pkg_name: "parquet"
-version: "0.0.2"
+version: "0.0.3"
 description: "Basic Octave implementation for parquet read/write"
 categories:
 - id: "8_FileIO"
